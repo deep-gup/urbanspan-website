@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Routes, Route, useLocation, useNavigate, Link } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate, Link, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import BottomTabBar from './components/BottomTabBar';
 import Hero from './components/Hero';
@@ -20,6 +20,7 @@ import AnalysisHub from './components/analysis/AnalysisHub';
 import LocationHubPage from './components/locations/LocationHubPage';
 import LocationsDirectory from './components/locations/LocationsDirectory';
 import PODUpload from './pages/PODUpload';
+import SailAlternativeComparison from './components/SailAlternativeComparison';
 import SEO from './components/SEO';
 import LatestNewsPreview from './components/LatestNewsPreview';
 import AppShowcase from './components/AppShowcase';
@@ -353,6 +354,9 @@ export default function App() {
 
           <Route path="/pod-upload" element={<PODUpload />} />
 
+          <Route path="/compare/sail-tmt-alternative-skysail" element={<SailAlternativeComparison />} />
+          <Route path="/sail-tmt-alternative" element={<SailAlternativeComparison />} />
+
           <Route path="/portal" element={
             <div className="pt-24 lg:pt-24 min-h-screen bg-slate-50">
               <SEO title="Client Portal" />
@@ -379,6 +383,9 @@ export default function App() {
               </div>
             } />
           )}
+
+          {/* Catch-all Fallback */}
+          <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
         </ErrorBoundary>
       </main>
@@ -466,6 +473,7 @@ export default function App() {
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigation &amp; MP Hubs</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-400">
                   <Link to="/products" className="hover:text-white transition-colors">Products</Link>
+                  <Link to="/compare/sail-tmt-alternative-skysail" className="text-brand-steel-light hover:text-white transition-colors font-extrabold">SAIL vs SKYSAIL</Link>
                   <Link to="/locations" className="text-brand-steel-light hover:text-white transition-colors font-bold">MP City Hubs</Link>
                   <Link to="/cart" className="hover:text-white transition-colors">Procurement Cart</Link>
                   <Link to="/news" className="hover:text-white transition-colors">Market Insights</Link>

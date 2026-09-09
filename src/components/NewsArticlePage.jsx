@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import { useParams, Link } from 'react-router-dom';
 import { Clock, User, ArrowLeft, Loader2, Factory, Languages, Share2, Check } from 'lucide-react';
 import SEO from './SEO';
+import { EDITORIAL_NEWS } from '../data/editorialNews';
 
 export default function NewsArticlePage() {
   const { id } = useParams();
@@ -17,6 +18,20 @@ export default function NewsArticlePage() {
   useEffect(() => {
     const fetchArticle = async () => {
       setLoading(true);
+      const targetId = String(id || '').toLowerCase();
+      
+      // Check curated editorial news first for instant load
+      const editorialMatch = EDITORIAL_NEWS.find(a => 
+        (a?.ID && String(a.ID).toLowerCase() === targetId) || 
+        (a?.Title && typeof a.Title === 'string' && encodeURIComponent(a.Title.replace(/\s+/g, '-').toLowerCase()) === targetId)
+      );
+
+      if (editorialMatch) {
+        setArticle(editorialMatch);
+        setLoading(false);
+        return;
+      }
+
       try {
         const csvUrl = import.meta.env.VITE_NEWS_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQtAw5mWnVAiJUNPPOLjHMCciLhcMf4feXQ9wH_ZmLIUvAWhRacvPHMY4bHyKZWusOCA4gGCymy7p9g/pub?output=csv';
 

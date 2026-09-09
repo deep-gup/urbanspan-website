@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import { Link } from 'react-router-dom';
 import { Clock, User, ArrowRight, Newspaper, Loader2, RefreshCw } from 'lucide-react';
 import SEO from './SEO';
+import { EDITORIAL_NEWS } from '../data/editorialNews';
 
 export default function News() {
   const [articles, setArticles] = useState([]);
@@ -32,20 +33,30 @@ export default function News() {
             !a.Title.includes('Page not found')
           );
 
+          // Combine with editorial articles and deduplicate
+          const combined = [...EDITORIAL_NEWS, ...valid];
+          const seen = new Set();
+          const deduped = combined.filter(a => {
+            const key = (a.ID || a.Title || '').toLowerCase();
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+
           // Sort by Date descending
-          const sortedData = valid.sort((a, b) => {
+          const sortedData = deduped.sort((a, b) => {
             return new Date(b.Date || 0) - new Date(a.Date || 0);
           });
           setArticles(sortedData);
           setLoading(false);
         },
         error: (error) => {
-          setError(error.message);
+          setArticles(EDITORIAL_NEWS);
           setLoading(false);
         }
       });
     } catch (err) {
-      setError(err.message);
+      setArticles(EDITORIAL_NEWS);
       setLoading(false);
     }
   };

@@ -98,7 +98,12 @@ export function CartProvider({ children }) {
 
   // Calculations
   const totalCount = cartItems.length;
-  const totalQuantity = cartItems.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
+  const totalQuantity = Math.round(cartItems.reduce((acc, item) => {
+    const u = String(item.unit || '').toLowerCase().trim();
+    const q = Number(item.quantity) || 0;
+    const tonnes = (u === 'kg' || u === 'kilogram' || u === 'kilograms') ? q / 1000 : q;
+    return acc + tonnes;
+  }, 0) * 1000) / 1000;
   const subtotal = cartItems.reduce((acc, item) => acc + (Number(item.lineSubtotal) || 0), 0);
   const totalGst = subtotal * GST_RATE;
   const grandTotal = subtotal + totalGst;

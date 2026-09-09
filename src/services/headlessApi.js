@@ -341,3 +341,12 @@ export const uploadPOD = async (formData) => {
   });
   return response.data;
 };
+
+export const trackPublicRfq = async (rfqId, phone) => {
+  const config = getStoredConfig();
+  const response = await axios.get(`${config.apiBaseUrl}/api/external/rfq/track`, {
+    params: { rfq_id: rfqId, phone, org_code: config.orgCode }
+  });
+  return response.data;
+};
+

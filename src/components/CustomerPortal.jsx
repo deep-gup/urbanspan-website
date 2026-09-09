@@ -5,9 +5,9 @@ import {
   Scale, CheckCircle, RefreshCw, Download, Layers, Tag, 
   ExternalLink, UserCheck, X, Printer, Share2, Copy, Check, 
   ArrowLeft, Eye, EyeOff, Building2, MapPin, Sparkles, CheckSquare,
-  ChevronDown
+  ChevronDown, Search
 } from 'lucide-react';
-import { registerCustomer, loginCustomer, getCustomerOrders, getCustomerInquiries, getCustomerAccountTeam, confirmCustomerDelivery } from '../services/headlessApi';
+import { registerCustomer, loginCustomer, getCustomerOrders, getCustomerInquiries, getCustomerAccountTeam, confirmCustomerDelivery, trackPublicRfq } from '../services/headlessApi';
 
 const CLIENT_CATEGORIES = [
   { id: 'Builder', label: 'Builder / Real Estate Developer', desc: 'High-Rise, Commercial & Residential Townships', icon: Building2 },
@@ -116,6 +116,35 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
     error: null
   });
   const [toastNotification, setToastNotification] = useState(null);
+
+  // Public Anonymous RFQ Tracking State
+  const [publicRfqQuery, setPublicRfqQuery] = useState('');
+  const [publicTrackingLoading, setPublicTrackingLoading] = useState(false);
+  const [publicTrackingResult, setPublicTrackingResult] = useState(null);
+  const [publicTrackingError, setPublicTrackingError] = useState(null);
+
+  const handlePublicRfqTrack = async (e) => {
+    if (e) e.preventDefault();
+    const q = publicRfqQuery.trim();
+    if (!q) return;
+    setPublicTrackingLoading(true);
+    setPublicTrackingError(null);
+    try {
+      const res = await trackPublicRfq(q, q);
+      if (res?.success && res?.data?.tracking_found) {
+        setPublicTrackingResult(res.data);
+      } else {
+        setPublicTrackingResult(null);
+        setPublicTrackingError(res?.data?.message || res?.message || 'No inquiry found for this reference ID or phone number.');
+      }
+    } catch (err) {
+      console.error('Public RFQ Track Error:', err);
+      setPublicTrackingResult(null);
+      setPublicTrackingError(err.response?.data?.message || err.message || 'Failed to track inquiry. Please check your network connection.');
+    } finally {
+      setPublicTrackingLoading(false);
+    }
+  };
 
   const activeOrders = React.useMemo(() => {
     return (orders || []).filter(o => o.stage !== 'delivered' && o.stage !== 'closed_won' && o.dispatch_status !== 'delivered');
@@ -2231,14 +2260,25 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
                     <div className="relative">
                       <input
                         type="text"
+                        maxLength={15}
                         placeholder="e.g. 23AAAAA0000A1Z5"
                         value={formData.gstin}
-                        onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })}
-                        className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50/50 border border-slate-200 text-slate-900 text-sm font-mono focus:bg-white focus:outline-none focus:border-indigo-600 uppercase transition-colors"
+                        onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15) })}
+                        className={`w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50/50 border ${
+                          formData.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin)
+                            ? 'border-rose-400 focus:border-rose-500 bg-rose-50/20'
+                            : 'border-slate-200 focus:border-indigo-600'
+                        } text-slate-900 text-sm font-mono focus:bg-white focus:outline-none uppercase transition-colors`}
                       />
                       <Shield className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1">For B2B 18% Input Tax Credit (ITC) on proforma invoices</p>
+                    {formData.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(formData.gstin) ? (
+                      <p className="text-[10px] text-rose-500 font-medium mt-1 flex items-center gap-1">
+                        ⚠️ Invalid Indian GSTIN format. Expected 15 characters (e.g. 27AAACI1234A1Z5).
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-slate-400 mt-1">For B2B 18% Input Tax Credit (ITC) on proforma invoices</p>
+                    )}
                   </div>
                 </div>
 
@@ -2419,6 +2459,162 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
             <span>{isUpdating ? 'Checking...' : 'Check Updates'}</span>
           </button>
         </div>
+      </div>
+
+      {/* Quick Public RFQ Milestone Tracking Card */}
+      <div className="mt-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl text-slate-100">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+            <Search className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-base sm:text-lg font-black text-white">Track Inquiry or RFQ Without Login</h3>
+            <p className="text-xs text-slate-400">Zero-login status &amp; milestone tracking for buyers with an active RFQ</p>
+          </div>
+        </div>
+
+        <form onSubmit={handlePublicRfqTrack} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={publicRfqQuery}
+              onChange={(e) => setPublicRfqQuery(e.target.value)}
+              placeholder="Enter RFQ Ref (e.g. RFQ-30E29CB0) or Mobile Number"
+              className="w-full pl-9 pr-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono transition-colors"
+            />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3.5" />
+          </div>
+          <button
+            type="submit"
+            disabled={publicTrackingLoading || !publicRfqQuery.trim()}
+            className={`py-3 px-6 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer ${
+              publicTrackingLoading || !publicRfqQuery.trim()
+                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-indigo-600 hover:bg-indigo-500 text-white active:scale-98'
+            }`}
+          >
+            {publicTrackingLoading ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Tracking...
+              </>
+            ) : (
+              <>
+                <span>Track Status</span> ➔
+              </>
+            )}
+          </button>
+        </form>
+
+        {publicTrackingError && (
+          <div className="mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-300 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{publicTrackingError}</span>
+          </div>
+        )}
+
+        {publicTrackingResult && (
+          <div className="mt-5 p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-4">
+            {/* Header Info */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-black text-indigo-400">
+                    {publicTrackingResult.reference_id}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    {publicTrackingResult.current_milestone}
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-white mt-1">{publicTrackingResult.party_name}</div>
+                <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Destination: {publicTrackingResult.destination_city}</span>
+                  <span className="mx-1">•</span>
+                  <span>Total: {Number(publicTrackingResult.total_tonnage || 0).toFixed(2)} MT</span>
+                </div>
+              </div>
+              {publicTrackingResult.created_at && (
+                <div className="text-[11px] text-slate-400 sm:text-right">
+                  <span>Submitted: </span>
+                  <span className="font-mono text-slate-300">
+                    {new Date(publicTrackingResult.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Milestones Flow */}
+            <div className="space-y-2 pt-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Procurement Milestones</div>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                {(publicTrackingResult.milestones || []).map((m, mIdx) => (
+                  <div
+                    key={m.key || mIdx}
+                    className={`p-2.5 rounded-xl border text-xs flex flex-col justify-between space-y-1.5 ${
+                      m.completed
+                        ? 'bg-emerald-950/30 border-emerald-600/50 text-emerald-300'
+                        : 'bg-slate-900/40 border-slate-800 text-slate-500'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase">{mIdx + 1}. Stage</span>
+                      {m.completed ? (
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <Clock className="w-3.5 h-3.5 text-slate-600" />
+                      )}
+                    </div>
+                    <div className="text-[11px] font-bold leading-snug line-clamp-2">
+                      {m.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Line Items Details */}
+            {Array.isArray(publicTrackingResult.items) && publicTrackingResult.items.length > 0 && (
+              <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Inquiry Line Items</div>
+                <div className="divide-y divide-slate-800/60 bg-slate-900/60 rounded-xl border border-slate-800/80 overflow-hidden">
+                  {publicTrackingResult.items.map((it, idx) => (
+                    <div key={idx} className="p-2.5 text-xs flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <span className="font-bold text-white">{it.product_name}</span>
+                        {it.section_matrix && (
+                          <div className="text-[10px] text-indigo-300 mt-0.5">
+                            📐 {formatMatrixSummary(it.section_matrix, it.unit || 'MT')}
+                          </div>
+                        )}
+                      </div>
+                      <div className="font-mono font-bold text-slate-200 text-right">
+                        {Number(it.quantity || 0)} {it.unit || 'MT'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Dispatch / Consignment Notice if Available */}
+            {publicTrackingResult.truck_number && (
+              <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-800/60 text-xs flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-indigo-400" />
+                  <div>
+                    <span className="text-slate-400">Assigned Trailer: </span>
+                    <strong className="text-white font-mono">{publicTrackingResult.truck_number}</strong>
+                  </div>
+                </div>
+                {publicTrackingResult.driver_phone && (
+                  <div className="text-slate-400">
+                    Driver: <strong className="text-indigo-300">{publicTrackingResult.driver_name || 'Driver'} ({publicTrackingResult.driver_phone})</strong>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -299,14 +299,20 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
     }
   };
 
+  const isSkysail = product?.sku === 'TMT-SKY' || product?.name?.toLowerCase().includes('skysail');
+  const seoKeywords = isSkysail
+    ? "SAIL TMT alternative, SAIL vs SKYSAIL, SAIL steel price today, Fe-550D rebars, SKYSAIL TMT price, primary steel alternative, IS 1786 rebars"
+    : undefined;
+
   return (
     <div className="py-12 md:py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <SEO 
-        title={`${product.name} - Technical Specs & Wholesale Pricing`}
+        title={isSkysail ? "SKYSAIL TMT (Fe-550D) - Approved SAIL Alternative & Pricing" : `${product.name} - Technical Specs & Wholesale Pricing`}
         description={product.description ? product.description.substring(0, 160) : `Procure ${product.name} in bulk. Certified primary steel distribution with transparent benchmark rates in Central India.`}
         image={currentImage}
         url={getPublicShareUrl()}
         type="product"
+        keywords={seoKeywords}
         structuredData={productStructuredData}
       />
 
@@ -426,6 +432,27 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
               {product.hsn_code && (
                 <div className="flex items-center gap-4 text-xs font-mono text-slate-500 mb-4">
                   <span>HSN Code: <strong className="text-slate-700">{product.hsn_code}</strong></span>
+                </div>
+              )}
+
+              {/* SAIL TMT Alternative Comparison Banner */}
+              {isSkysail && (
+                <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-brand-steel/15 via-emerald-50 to-brand-steel/10 border border-brand-steel/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-brand-navy block mb-0.5">
+                      ⚡ Searching for SAIL TMT or Primary Rebars?
+                    </span>
+                    <p className="text-xs text-slate-700 font-medium leading-relaxed">
+                      SKYSAIL Fe-550D delivers equivalent BIS IS:1786 strength, immediate 24–48h dispatch, and saves up to ₹7,700/MT.
+                    </p>
+                  </div>
+                  <Link
+                    to="/compare/sail-tmt-alternative-skysail"
+                    className="px-3 py-2 rounded-xl bg-brand-navy hover:bg-brand-steel hover:text-slate-900 text-white text-xs font-bold whitespace-nowrap transition-all shadow-sm flex items-center justify-center gap-1 self-start sm:self-auto"
+                  >
+                    <span>Compare vs SAIL</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               )}
               

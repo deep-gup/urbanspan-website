@@ -183,28 +183,7 @@ function getDeterministicHistoricalOHLC(commodity = 'Ingot', mandi = 'Raipur') {
 }
 
 export const fetchMarketRatesData = async () => {
-  // 1. Try public real-time backend API (handles caching, CORS, and live today generation)
-  const apiUrls = [
-    'https://distro-backend-636146987319.us-central1.run.app/api/external/market-rates',
-    'https://app.urbanspaninfra.co.in/api/external/market-rates',
-    '/api/external/market-rates'
-  ];
-
-  for (const apiUrl of apiUrls) {
-    try {
-      const res = await fetch(apiUrl, { cache: 'no-store' });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
-          return { raw: json.data, source: json.source || 'live_backend_api' };
-        }
-      }
-    } catch (e) {
-      // try next
-    }
-  }
-
-  // 2. Try Google Sheet CSV with CORS-friendly export
+  // 1. Try Google Sheet CSV with CORS-friendly export (Primary Source)
   const sheetUrls = [
     'https://docs.google.com/spreadsheets/d/1VEwLMaUz2BNL2wjQhMOHQmlSTkP74EKMy43C-D12aP0/gviz/tq?tqx=out:csv',
     'https://docs.google.com/spreadsheets/d/1VEwLMaUz2BNL2wjQhMOHQmlSTkP74EKMy43C-D12aP0/export?format=csv&gid=0'

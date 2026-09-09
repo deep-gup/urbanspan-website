@@ -1,11 +1,60 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Camera, Upload, CheckCircle2, AlertTriangle, Truck, Scale, MapPin, User, ArrowLeft, RefreshCw, FileText } from 'lucide-react';
+import { Camera, Upload, CheckCircle2, AlertTriangle, Truck, Scale, MapPin, User, ArrowLeft, RefreshCw, FileText, Image as ImageIcon, FolderOpen } from 'lucide-react';
 import { getPODDetails, uploadPOD } from '../services/headlessApi';
+
+const compressImageIfNeeded = async (file) => {
+  if (!file || !file.type.startsWith('image/')) return file;
+  
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX_DIM = 1920;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (blob && blob.size < file.size) {
+              const compressedFile = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              });
+              resolve(compressedFile);
+            } else {
+              resolve(file);
+            }
+          },
+          'image/jpeg',
+          0.85
+        );
+      };
+      img.onerror = () => resolve(file);
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+};
 
 export default function PODUpload() {
   const [searchParams] = useSearchParams();
-  const orderId = searchParams.get('order_id') || searchParams.get('deal_id') || searchParams.get('id');
+  const rawOrderId = searchParams.get('order_id') || searchParams.get('deal_id') || searchParams.get('id');
+  const orderId = rawOrderId ? String(rawOrderId).replace(/^deal_/, '').trim() : null;
   const dispatchId = searchParams.get('dispatch_id') || searchParams.get('consignment_id') || searchParams.get('cid');
   const orgCode = searchParams.get('org_code') || 'urbanspan_steel_1764';
 
@@ -21,7 +70,8 @@ export default function PODUpload() {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState(null);
 
-  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   useEffect(() => {
     async function fetchDetails() {
@@ -52,11 +102,12 @@ export default function PODUpload() {
     fetchDetails();
   }, [orderId, dispatchId, orgCode]);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      setSelectedFile(file);
-      const url = URL.createObjectURL(file);
+      const optimized = await compressImageIfNeeded(file);
+      setSelectedFile(optimized);
+      const url = URL.createObjectURL(optimized);
       setPreviewUrl(url);
     }
   };
@@ -218,49 +269,99 @@ export default function PODUpload() {
               </p>
             </div>
 
-            {/* Hidden Native File Input with Camera Trigger */}
+            {/* Hidden Native File Inputs: Camera vs Gallery */}
             <input
               type="file"
               accept="image/*"
               capture="environment"
-              ref={fileInputRef}
+              ref={cameraInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              ref={galleryInputRef}
               onChange={handleFileChange}
               className="hidden"
             />
 
-            {/* Photo Capture Dropzone / Button */}
+            {/* Photo Capture Dropzone / Buttons */}
             {previewUrl ? (
               <div className="relative rounded-xl overflow-hidden border-2 border-indigo-500 bg-slate-950 shadow-inner group">
                 <img src={previewUrl} alt="Slip Preview" className="w-full h-56 object-cover object-center" />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 transition-opacity p-4">
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-lg flex items-center gap-1.5"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Camera className="w-4 h-4" /> Retake Photo
+                    <Camera className="w-4 h-4" /> Retake Camera
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 border border-slate-600 cursor-pointer"
+                  >
+                    <FolderOpen className="w-4 h-4" /> From Gallery
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-slate-900/90 text-white text-[10px] font-bold border border-slate-700 flex items-center gap-1 shadow-md"
-                >
-                  Change Photo
-                </button>
+                <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900/90 text-white text-[10px] font-bold border border-slate-700 flex items-center gap-1 shadow-md hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Camera className="w-3 h-3 text-emerald-400" /> Camera
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900/90 text-white text-[10px] font-bold border border-slate-700 flex items-center gap-1 shadow-md hover:bg-slate-800 cursor-pointer"
+                  >
+                    <FolderOpen className="w-3 h-3 text-indigo-400" /> Gallery
+                  </button>
+                </div>
               </div>
             ) : (
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-indigo-700/60 hover:border-indigo-500 bg-indigo-950/20 hover:bg-indigo-950/40 rounded-2xl p-6 text-center cursor-pointer transition-all space-y-2 group active:scale-[0.98]"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform">
-                  <Camera className="w-7 h-7" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white">Tap to Open Camera & Take Photo</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Or select image from phone gallery</div>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Trigger 1: Direct Mobile Camera Viewfinder */}
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="p-5 rounded-2xl bg-gradient-to-br from-indigo-900/40 to-slate-900 border-2 border-indigo-500/60 hover:border-indigo-400 text-left transition-all active:scale-[0.98] group flex flex-col justify-between space-y-3 cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 group-hover:scale-105 transition-transform">
+                    <Camera className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-black text-white flex items-center gap-1">
+                      📸 Take Slip Photo
+                    </div>
+                    <div className="text-[10px] text-indigo-300/80 mt-0.5">
+                      Instantly opens camera viewfinder
+                    </div>
+                  </div>
+                </button>
+
+                {/* Trigger 2: File Browser / Gallery Picker */}
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="p-5 rounded-2xl bg-slate-950/60 border-2 border-slate-800 hover:border-slate-700 text-left transition-all active:scale-[0.98] group flex flex-col justify-between space-y-3 cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <FolderOpen className="w-6 h-6 text-indigo-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-black text-white flex items-center gap-1">
+                      📁 Choose from Files
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      Pick image or PDF from storage
+                    </div>
+                  </div>
+                </button>
               </div>
             )}
 

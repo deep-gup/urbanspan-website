@@ -7,7 +7,7 @@ steps:
   - name: 'gcr.io/cloud-builders/docker'
     args: ['push', 'us-central1-docker.pkg.dev/metal-zodiac-254920/distro-repo/urbanspan-website:latest']
 
-  # Deploy image to Cloud Run
+  # Deploy image to Cloud Run (us-central1)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
@@ -18,6 +18,23 @@ steps:
       - 'us-central1-docker.pkg.dev/metal-zodiac-254920/distro-repo/urbanspan-website:latest'
       - '--region'
       - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '8080'
+
+  # Deploy image to Cloud Run (asia-south1)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'urbanspan-website'
+      - '--image'
+      - 'us-central1-docker.pkg.dev/metal-zodiac-254920/distro-repo/urbanspan-website:latest'
+      - '--region'
+      - 'asia-south1'
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'

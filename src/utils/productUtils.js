@@ -51,17 +51,44 @@ export const isSectionMatrixEligible = (product) => {
   );
 };
 
+export const normalizeToTonnage = (quantity, unit) => {
+  const q = Number(quantity) || 0;
+  if (!unit) return q;
+  const u = String(unit).toLowerCase().trim();
+  if (u === 'kg' || u === 'kilogram' || u === 'kilograms') {
+    return q / 1000;
+  }
+  return q;
+};
+
 export const formatCartTotalQuantities = (cartItems) => {
   if (!cartItems || cartItems.length === 0) return '0 MT';
+  let totalTonnage = 0;
+  let hasOtherUnits = false;
   const unitTotals = {};
+
   cartItems.forEach(item => {
     const unit = getProductUnit(item);
     const qty = Number(item.quantity) || 0;
-    unitTotals[unit] = (unitTotals[unit] || 0) + qty;
+    const uLower = unit.toLowerCase().trim();
+    if (uLower === 'kg' || uLower === 'kilogram' || uLower === 'kilograms') {
+      totalTonnage += qty / 1000;
+    } else if (uLower === 'mt' || uLower === 'ton' || uLower === 'metric ton' || uLower === 'metric tons') {
+      totalTonnage += qty;
+    } else {
+      hasOtherUnits = true;
+      unitTotals[unit] = (unitTotals[unit] || 0) + qty;
+    }
   });
-  return Object.entries(unitTotals)
-    .map(([u, q]) => `${q} ${u}`)
-    .join(' + ');
+
+  const roundedTonnage = Math.round(totalTonnage * 1000) / 1000;
+  if (!hasOtherUnits) {
+    return `${roundedTonnage} MT`;
+  }
+  const parts = [];
+  if (roundedTonnage > 0) parts.push(`${roundedTonnage} MT`);
+  Object.entries(unitTotals).forEach(([u, q]) => parts.push(`${q} ${u}`));
+  return parts.join(' + ') || '0 MT';
 };
 
 /**
