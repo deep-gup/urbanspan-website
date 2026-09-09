@@ -4,7 +4,7 @@ import {
   Building2, ShieldCheck, Truck, Factory, MapPin, Clock, ArrowRight, 
   ChevronRight, CheckCircle2, HelpCircle, Send, FileText, Layers, 
   Info, Phone, Mail, Sparkles, Navigation, ExternalLink, ChevronDown, ChevronUp, Award,
-  ShoppingBag, Check, Search, ArrowUpRight, CheckSquare, Landmark, HardHat
+  ShoppingBag, Check, Search, ArrowUpRight, CheckSquare, Landmark, HardHat, TrendingDown
 } from 'lucide-react';
 import SEO from '../SEO';
 import DynamicForm from '../DynamicForm';
@@ -404,6 +404,135 @@ export default function LocationHubPage({ onSelectProductForInquiry, customerUse
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* NEW: SAIL TMT Alternative in City (SKYSAIL Fe-550D) */}
+      <section className="py-16 bg-gradient-to-br from-brand-navy-dark via-slate-950 to-brand-navy text-white relative overflow-hidden border-b border-slate-800">
+        <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-steel/15 rounded-full blur-[100px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-steel/20 text-brand-steel-light border border-brand-steel/30 text-xs font-black uppercase tracking-wider mb-4 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-brand-steel-light" /> High-Yield Rebar Procurement for {location.city}
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight mb-4">
+                Looking for <span className="text-brand-steel-light">SAIL TMT</span> in {location.city}? Switch to SKYSAIL Fe-550D.
+              </h2>
+
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-light mb-6">
+                Avoid 2–4 week PSU stockyard allocation queues and rigid quotas for SAIL steel. 
+                For project sites across {location.city}, <strong>SKYSAIL TMT</strong> delivers identical 
+                <strong> BIS IS 1786:2008 Fe-550D</strong> high-ductility strength with 
+                <strong> 24–48 hour stockyard dispatch</strong> — cutting your project steel procurement bill by 
+                <strong> ₹6,500 to ₹9,500 per MT</strong>.
+              </p>
+
+              {/* Factual Comparison Highlights */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                  <span className="text-[10px] text-emerald-400 uppercase font-extrabold tracking-wider block flex items-center gap-1">
+                    <TrendingDown className="w-3.5 h-3.5" /> Direct Cost Savings
+                  </span>
+                  <span className="text-base font-black text-white mt-1 block">Save ~₹7,700/MT</span>
+                  <p className="text-[11px] text-slate-400 mt-1 leading-snug">Save ₹7.7 Lakh per 100 MT compared to PSU benchmarks in {location.city}.</p>
+                </div>
+
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                  <span className="text-[10px] text-brand-steel-light uppercase font-extrabold tracking-wider block flex items-center gap-1">
+                    <Truck className="w-3.5 h-3.5" /> Express Dispatch
+                  </span>
+                  <span className="text-base font-black text-white mt-1 block">24–48 Hour Loading</span>
+                  <p className="text-[11px] text-slate-400 mt-1 leading-snug">Direct stockyard delivery to {location.city} without monthly quota delays.</p>
+                </div>
+
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
+                  <span className="text-[10px] text-emerald-400 uppercase font-extrabold tracking-wider block flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Structural Standard
+                  </span>
+                  <span className="text-base font-black text-white mt-1 block">IS 1786 Fe-550D</span>
+                  <p className="text-[11px] text-slate-400 mt-1 leading-snug">Yield ≥ 550 MPa, elongation ≥ 14.5% with verified batch MTC included.</p>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/compare/sail-tmt-alternative-skysail"
+                  className="py-3.5 px-6 rounded-2xl bg-brand-steel hover:bg-brand-steel-light text-slate-950 font-black text-xs sm:text-sm transition-all shadow-lg flex items-center gap-2 active:scale-95 cursor-pointer"
+                >
+                  <span>Compare SAIL vs SKYSAIL Specs &amp; Savings</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <a
+                  href="#rfq-section"
+                  className="py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/20 transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Request {location.city} Rate Quote</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Visual Proof Card with Authentic SKYSAIL Factory Images */}
+            <div className="lg:col-span-5">
+              <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/20 shadow-2xl">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-5 h-5 text-emerald-400" />
+                    <span className="text-xs font-black uppercase tracking-wider text-white">Physical Stockyard Proof</span>
+                  </div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                    Ready Inventory
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="rounded-2xl overflow-hidden border border-white/20 aspect-4/3 bg-slate-800 relative group">
+                    <img 
+                      src="/images/skysail/skysail-bundles-tags-depot.jpeg" 
+                      alt={`SKYSAIL TMT Rebar Bundles for ${location.city}`} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-xs px-2 py-1 rounded-lg text-[9px] font-bold text-white text-center">
+                      Tagged Fe-550D Bundles
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl overflow-hidden border border-white/20 aspect-4/3 bg-slate-800 relative group">
+                    <img 
+                      src="/images/skysail/skysail-550d-isi-embossed-macro.jpeg" 
+                      alt={`SKYSAIL 550D ISI Embossed Mark for ${location.city}`} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-xs px-2 py-1 rounded-lg text-[9px] font-bold text-emerald-300 text-center">
+                      Embossed BIS ISI Mark
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white/5 rounded-2xl p-3 border border-white/10 text-xs text-slate-300 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Available Diameters in {location.city}:</span>
+                    <span className="font-extrabold text-white">8mm to 32mm (In Stock)</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Ex-Plant Benchmark Rate:</span>
+                    <span className="font-extrabold text-brand-steel-light">₹46,300 / MT (+18% GST)</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Tender Documentation:</span>
+                    <span className="font-extrabold text-emerald-400">Batch MTC with Every Consignment</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
         </div>
       </section>
 
