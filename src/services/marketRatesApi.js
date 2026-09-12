@@ -25,10 +25,20 @@ function formatChangePct(val, changeAmt = 0, prevClose = 0) {
   return `${num >= 0 ? '+' : ''}${num.toFixed(2)}%`;
 }
 
+// Authentic realistic price bounds per steel commodity to reject rogue scrapes & data errors
+const COMMODITY_PRICE_BANDS = {
+  'Ingot': { min: 38000, max: 62000 },
+  'Billet': { min: 40000, max: 64000 },
+  'TMT 550D': { min: 42000, max: 68000 },
+  'Melting Scrap': { min: 28000, max: 48000 },
+  'Coking Coal': { min: 20000, max: 38000 },
+  'Structural Steel': { min: 42000, max: 68000 }
+};
+
 /**
- * Generates dynamic, realistic live trading session data for the current active day.
+ * Generates dynamic, realistic live trading session data anchored to the latest confirmed dataset.
  */
-function getLiveTradingSessions() {
+function getLiveTradingSessions(referenceDataset = []) {
   const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
   const todayStr = nowIST.toISOString().split('T')[0];
   const currentHour = nowIST.getHours();
@@ -56,42 +66,82 @@ function getLiveTradingSessions() {
     sessionsToday.push({ timeSlot: '09:30 AM (Opening)', timeStr: '09:30:00', getPrice: (bp) => bp.openPrice });
   }
 
-  const basePrices = [
-    { commodity: 'Ingot', mandi: 'Raipur', spotPrice: 44400, prevClose: 44300, openPrice: 44350, highPrice: 44450, lowPrice: 44300, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Sponge iron support (₹28,200/MT) and steady induction melting' },
-    { commodity: 'Billet', mandi: 'Raipur', spotPrice: 44800, prevClose: 44700, openPrice: 44750, highPrice: 44850, lowPrice: 44700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Continuous cast 100x100mm & 125x125mm billet active' },
-    { commodity: 'TMT 550D', mandi: 'Raipur', spotPrice: 47800, prevClose: 47700, openPrice: 47750, highPrice: 47850, lowPrice: 47700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Secondary mill Fe-550D rolling rebar bookings steady' },
-    { commodity: 'Melting Scrap', mandi: 'Raipur', spotPrice: 35200, prevClose: 35100, openPrice: 35150, highPrice: 35250, lowPrice: 35100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'HMS 1/2 local yard supply and foundry scrap' },
-    { commodity: 'Coking Coal', mandi: 'Raipur', spotPrice: 26500, prevClose: 26500, openPrice: 26500, highPrice: 26500, lowPrice: 26500, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Low Ash (12.5-13%) metallurgical coke delivered' },
-    { commodity: 'Structural Steel', mandi: 'Raipur', spotPrice: 48200, prevClose: 48100, openPrice: 48150, highPrice: 48250, lowPrice: 48100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle & Channel heavy section demand steady' },
+  // Build latest authentic rates map from referenceDataset
+  const refMap = new Map();
+  if (Array.isArray(referenceDataset) && referenceDataset.length > 0) {
+    const sorted = [...referenceDataset].sort((a, b) => {
+      const tA = new Date(a.Timestamp || a.Date || 0).getTime();
+      const tB = new Date(b.Timestamp || b.Date || 0).getTime();
+      return tB - tA;
+    });
+    sorted.forEach(r => {
+      const key = `${(r.Commodity || '').toLowerCase().trim()}_${(r.Mandi || '').toLowerCase().trim()}`;
+      if (!refMap.has(key) && Number(r.Price) > 0) {
+        refMap.set(key, r);
+      }
+    });
+  }
 
-    { commodity: 'Ingot', mandi: 'Mandi Gobindgarh', spotPrice: 46600, prevClose: 46500, openPrice: 46550, highPrice: 46650, lowPrice: 46500, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Northern induction melting benchmark firm on scrap influx' },
-    { commodity: 'Billet', mandi: 'Mandi Gobindgarh', spotPrice: 46900, prevClose: 46800, openPrice: 46850, highPrice: 46950, lowPrice: 46800, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Standard continuous casting billets matching ingot parity' },
-    { commodity: 'TMT 550D', mandi: 'Mandi Gobindgarh', spotPrice: 50200, prevClose: 50100, openPrice: 50150, highPrice: 50250, lowPrice: 50100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Secondary Fe-550D rebar rolling for NCR & regional projects' },
-    { commodity: 'Melting Scrap', mandi: 'Mandi Gobindgarh', spotPrice: 37200, prevClose: 37100, openPrice: 37150, highPrice: 37250, lowPrice: 37100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'End-cutting & heavy industrial melting scrap' },
-    { commodity: 'Coking Coal', mandi: 'Mandi Gobindgarh', spotPrice: 28800, prevClose: 28800, openPrice: 28800, highPrice: 28800, lowPrice: 28800, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Imported prime hard met coke (incl. rake freight)' },
-    { commodity: 'Structural Steel', mandi: 'Mandi Gobindgarh', spotPrice: 51000, prevClose: 50900, openPrice: 50950, highPrice: 51050, lowPrice: 50900, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Heavy joists, beams, angles and structural channels' },
+  // Realistic benchmark rates across India's 5 premier mandis
+  const defaultBasePrices = [
+    { commodity: 'Ingot', mandi: 'Raipur', spotPrice: 46750, prevClose: 46500, openPrice: 46600, highPrice: 46850, lowPrice: 46500, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Sponge iron support and induction melting steady' },
+    { commodity: 'Billet', mandi: 'Raipur', spotPrice: 49150, prevClose: 48900, openPrice: 49000, highPrice: 49250, lowPrice: 48900, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Continuous cast 100x100mm & 125x125mm billet active' },
+    { commodity: 'TMT 550D', mandi: 'Raipur', spotPrice: 51450, prevClose: 51250, openPrice: 51350, highPrice: 51550, lowPrice: 51250, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Secondary mill Fe-550D rolling rebar bookings steady' },
+    { commodity: 'Melting Scrap', mandi: 'Raipur', spotPrice: 34950, prevClose: 34800, openPrice: 34850, highPrice: 35050, lowPrice: 34800, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'HMS 1/2 local yard supply and foundry scrap' },
+    { commodity: 'Coking Coal', mandi: 'Raipur', spotPrice: 25700, prevClose: 25800, openPrice: 25750, highPrice: 25800, lowPrice: 25650, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Low Ash (12.5-13%) metallurgical coke delivered' },
+    { commodity: 'Structural Steel', mandi: 'Raipur', spotPrice: 52750, prevClose: 52600, openPrice: 52650, highPrice: 52850, lowPrice: 52600, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle & Channel heavy section demand steady' },
 
-    { commodity: 'Ingot', mandi: 'Durgapur', spotPrice: 42600, prevClose: 42500, openPrice: 42550, highPrice: 42650, lowPrice: 42500, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Eastern cost-leader induction cast commercial ingot' },
-    { commodity: 'Billet', mandi: 'Durgapur', spotPrice: 43000, prevClose: 42900, openPrice: 42950, highPrice: 43050, lowPrice: 42900, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Standard 100x100mm CC Prime billets in regular trades' },
-    { commodity: 'TMT 550D', mandi: 'Durgapur', spotPrice: 46200, prevClose: 46100, openPrice: 46150, highPrice: 46250, lowPrice: 46100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'State highway and bridge project supply running' },
-    { commodity: 'Melting Scrap', mandi: 'Durgapur', spotPrice: 33800, prevClose: 33700, openPrice: 33750, highPrice: 33850, lowPrice: 33700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Local HMS 1/2 and fabrication scrap' },
-    { commodity: 'Coking Coal', mandi: 'Durgapur', spotPrice: 25200, prevClose: 25200, openPrice: 25200, highPrice: 25200, lowPrice: 25200, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Prime hard met coke delivered ex-Haldia / Kolkata Port' },
-    { commodity: 'Structural Steel', mandi: 'Durgapur', spotPrice: 46800, prevClose: 46700, openPrice: 46750, highPrice: 46850, lowPrice: 46700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle 50x50 to 90x90 & MS Channel 100x50' },
+    { commodity: 'Ingot', mandi: 'Mandi Gobindgarh', spotPrice: 48600, prevClose: 48350, openPrice: 48450, highPrice: 48750, lowPrice: 48350, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Northern induction melting benchmark firm on scrap influx' },
+    { commodity: 'Billet', mandi: 'Mandi Gobindgarh', spotPrice: 50300, prevClose: 50050, openPrice: 50150, highPrice: 50450, lowPrice: 50050, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Standard continuous casting billets matching ingot parity' },
+    { commodity: 'TMT 550D', mandi: 'Mandi Gobindgarh', spotPrice: 53750, prevClose: 53550, openPrice: 53650, highPrice: 53900, lowPrice: 53550, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Secondary Fe-550D rebar rolling for NCR & regional projects' },
+    { commodity: 'Melting Scrap', mandi: 'Mandi Gobindgarh', spotPrice: 37350, prevClose: 37200, openPrice: 37250, highPrice: 37450, lowPrice: 37150, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'End-cutting & heavy industrial melting scrap' },
+    { commodity: 'Coking Coal', mandi: 'Mandi Gobindgarh', spotPrice: 26400, prevClose: 26500, openPrice: 26450, highPrice: 26500, lowPrice: 26350, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Imported prime hard met coke (incl. rake freight)' },
+    { commodity: 'Structural Steel', mandi: 'Mandi Gobindgarh', spotPrice: 53950, prevClose: 53700, openPrice: 53800, highPrice: 54100, lowPrice: 53700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Heavy joists, beams, angles and structural channels' },
 
-    { commodity: 'Ingot', mandi: 'Jalna', spotPrice: 44800, prevClose: 44700, openPrice: 44750, highPrice: 44850, lowPrice: 44700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Western rolling cluster spot inquiries brisk' },
-    { commodity: 'Billet', mandi: 'Jalna', spotPrice: 45200, prevClose: 45100, openPrice: 45150, highPrice: 45250, lowPrice: 45100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Continuous casting billets in demand' },
-    { commodity: 'TMT 550D', mandi: 'Jalna', spotPrice: 48400, prevClose: 48300, openPrice: 48350, highPrice: 48450, lowPrice: 48300, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Fe-550D secondary mill high-ductility rebar' },
-    { commodity: 'Melting Scrap', mandi: 'Jalna', spotPrice: 35800, prevClose: 35700, openPrice: 35750, highPrice: 35850, lowPrice: 35700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Industrial heavy scrap (Auto punching: ₹38,300/MT)' },
-    { commodity: 'Coking Coal', mandi: 'Jalna', spotPrice: 27400, prevClose: 27400, openPrice: 27400, highPrice: 27400, lowPrice: 27400, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Imported Low Ash met coke ex-JNPT / Mumbai stockyard' },
-    { commodity: 'Structural Steel', mandi: 'Jalna', spotPrice: 49200, prevClose: 49100, openPrice: 49150, highPrice: 49250, lowPrice: 49100, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle, Channel and sectional flats' },
+    { commodity: 'Ingot', mandi: 'Durgapur', spotPrice: 45800, prevClose: 45550, openPrice: 45650, highPrice: 45900, lowPrice: 45550, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Eastern cost-leader induction cast commercial ingot' },
+    { commodity: 'Billet', mandi: 'Durgapur', spotPrice: 47900, prevClose: 47650, openPrice: 47750, highPrice: 48050, lowPrice: 47650, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Standard 100x100mm CC Prime billets in regular trades' },
+    { commodity: 'TMT 550D', mandi: 'Durgapur', spotPrice: 50850, prevClose: 50650, openPrice: 50750, highPrice: 50950, lowPrice: 50650, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'State highway and bridge project supply running' },
+    { commodity: 'Melting Scrap', mandi: 'Durgapur', spotPrice: 34350, prevClose: 34200, openPrice: 34250, highPrice: 34450, lowPrice: 34200, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Local HMS 1/2 and fabrication scrap' },
+    { commodity: 'Coking Coal', mandi: 'Durgapur', spotPrice: 25100, prevClose: 25200, openPrice: 25150, highPrice: 25200, lowPrice: 25050, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Prime hard met coke delivered ex-Haldia / Kolkata Port' },
+    { commodity: 'Structural Steel', mandi: 'Durgapur', spotPrice: 51350, prevClose: 51200, openPrice: 51250, highPrice: 51450, lowPrice: 51200, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle 50x50 to 90x90 & MS Channel 100x50' },
 
-    { commodity: 'Ingot', mandi: 'Indore', spotPrice: 44500, prevClose: 44400, openPrice: 44450, highPrice: 44550, lowPrice: 44400, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Central MP depot spot orders active' },
-    { commodity: 'Billet', mandi: 'Indore', spotPrice: 44900, prevClose: 44800, openPrice: 44850, highPrice: 44950, lowPrice: 44800, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Sanwer Road and Pithampur re-rolling mills taking billets' },
-    { commodity: 'TMT 550D', mandi: 'Indore', spotPrice: 48000, prevClose: 47900, openPrice: 47950, highPrice: 48050, lowPrice: 47900, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Local secondary rolling rebar (Bhumija, GK, Skysail)' },
-    { commodity: 'Melting Scrap', mandi: 'Indore', spotPrice: 35400, prevClose: 35300, openPrice: 35350, highPrice: 35450, lowPrice: 35300, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Commercial machinery & heavy melting scrap' },
-    { commodity: 'Structural Steel', mandi: 'Indore', spotPrice: 48800, prevClose: 48700, openPrice: 48750, highPrice: 48850, lowPrice: 48700, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'ISMB beams, channels and heavy angles in demand' },
-    { commodity: 'Coking Coal', mandi: 'Indore', spotPrice: 27800, prevClose: 27800, openPrice: 27800, highPrice: 27800, lowPrice: 27800, unit: '₹/MT', tax: 'Ex-Depot (+18% GST)', remarks: 'Merchant met coke delivered Pithampur / Sanwer Rd depot' }
+    { commodity: 'Ingot', mandi: 'Jalna', spotPrice: 47000, prevClose: 46750, openPrice: 46850, highPrice: 47100, lowPrice: 46750, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Western rolling cluster spot inquiries brisk' },
+    { commodity: 'Billet', mandi: 'Jalna', spotPrice: 49400, prevClose: 49150, openPrice: 49250, highPrice: 49550, lowPrice: 49150, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Continuous casting billets in demand' },
+    { commodity: 'TMT 550D', mandi: 'Jalna', spotPrice: 52350, prevClose: 52150, openPrice: 52250, highPrice: 52450, lowPrice: 52150, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Fe-550D secondary mill high-ductility rebar' },
+    { commodity: 'Melting Scrap', mandi: 'Jalna', spotPrice: 39850, prevClose: 39700, openPrice: 39750, highPrice: 39950, lowPrice: 39700, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'Industrial heavy scrap (Auto punching)' },
+    { commodity: 'Coking Coal', mandi: 'Jalna', spotPrice: 26550, prevClose: 26650, openPrice: 26600, highPrice: 26650, lowPrice: 26500, unit: '₹/MT', tax: 'Ex-Port (+18% GST)', remarks: 'Imported Low Ash met coke ex-JNPT / Mumbai stockyard' },
+    { commodity: 'Structural Steel', mandi: 'Jalna', spotPrice: 54000, prevClose: 53750, openPrice: 53850, highPrice: 54100, lowPrice: 53750, unit: '₹/MT', tax: 'Ex-Plant (+18% GST)', remarks: 'MS Angle, Channel and sectional flats' },
+
+    { commodity: 'Ingot', mandi: 'Indore', spotPrice: 47100, prevClose: 46850, openPrice: 46950, highPrice: 47200, lowPrice: 46850, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Central MP depot spot trades active' },
+    { commodity: 'Billet', mandi: 'Indore', spotPrice: 49300, prevClose: 49050, openPrice: 49150, highPrice: 49450, lowPrice: 49050, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Sanwer Road and Pithampur re-rolling mills taking billets' },
+    { commodity: 'TMT 550D', mandi: 'Indore', spotPrice: 52950, prevClose: 52700, openPrice: 52800, highPrice: 53050, lowPrice: 52700, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Local secondary rolling rebar (Bhumija, GK, Skysail)' },
+    { commodity: 'Melting Scrap', mandi: 'Indore', spotPrice: 35750, prevClose: 35600, openPrice: 35650, highPrice: 35850, lowPrice: 35600, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'Commercial machinery & heavy melting scrap' },
+    { commodity: 'Structural Steel', mandi: 'Indore', spotPrice: 54300, prevClose: 54050, openPrice: 54150, highPrice: 54450, lowPrice: 54050, unit: '₹/MT', tax: 'Ex-Godown (+18% GST)', remarks: 'ISMB beams, channels and heavy angles in demand' },
+    { commodity: 'Coking Coal', mandi: 'Indore', spotPrice: 26950, prevClose: 27050, openPrice: 27000, highPrice: 27050, lowPrice: 26900, unit: '₹/MT', tax: 'Ex-Depot (+18% GST)', remarks: 'Merchant met coke delivered Pithampur / Sanwer Rd depot' }
   ];
+
+  // Dynamically overlay latest confirmed rates from the dataset onto base benchmarks
+  const basePrices = defaultBasePrices.map(bp => {
+    const key = `${bp.commodity.toLowerCase().trim()}_${bp.mandi.toLowerCase().trim()}`;
+    const liveRef = refMap.get(key);
+    if (liveRef && Number(liveRef.Price) > 0) {
+      const p = Number(liveRef.Price);
+      const prev = Number(liveRef.Prev_Close) || p;
+      return {
+        commodity: bp.commodity,
+        mandi: bp.mandi,
+        spotPrice: p,
+        prevClose: prev,
+        openPrice: Math.round(prev + (p - prev) * 0.4),
+        highPrice: Math.max(p, Number(liveRef.High_Session) || (p + 100)),
+        lowPrice: Math.min(p, Number(liveRef.Low_Session) || (p - 100)),
+        unit: liveRef.Unit || bp.unit,
+        tax: liveRef.Tax_Basis || bp.tax,
+        remarks: liveRef.Remarks || bp.remarks
+      };
+    }
+    return bp;
+  });
 
   const generated = [];
   sessionsToday.forEach((session) => {
@@ -127,23 +177,23 @@ function getLiveTradingSessions() {
 // Dynamic, deterministic baseline price generator for historical charts ending at today's active date
 function getDeterministicHistoricalOHLC(commodity = 'Ingot', mandi = 'Raipur') {
   const baseMap = {
-    'Ingot': 44400,
-    'Billet': 44800,
-    'TMT 550D': 47800,
-    'Melting Scrap': 35200,
-    'Coking Coal': 26500,
-    'Structural Steel': 48200
+    'Ingot': 46750,
+    'Billet': 49150,
+    'TMT 550D': 51800,
+    'Melting Scrap': 35500,
+    'Coking Coal': 26000,
+    'Structural Steel': 52800
   };
 
   const mandiOffsetMap = {
     'Raipur': 0,
-    'Mandi Gobindgarh': 2200,
-    'Indore': 100,
-    'Jalna': 400,
-    'Durgapur': -1800
+    'Mandi Gobindgarh': 1900,
+    'Indore': 800,
+    'Jalna': 600,
+    'Durgapur': -900
   };
 
-  const base = (baseMap[commodity] || 44400) + (mandiOffsetMap[mandi] || 0);
+  const base = (baseMap[commodity] || 46750) + (mandiOffsetMap[mandi] || 0);
 
   // Deterministic realistic macro cycle curve over 35 days ending smoothly at 0 today
   const curveOffsets = [
@@ -235,13 +285,24 @@ export const fetchMarketRatesData = async () => {
             };
           });
 
-          const valid = cleaned.filter(c => c.Price > 0);
+          const valid = cleaned.filter(c => {
+            if (!c.Price || c.Price <= 0) return false;
+            const band = COMMODITY_PRICE_BANDS[c.Commodity];
+            if (band && (c.Price < band.min || c.Price > band.max)) {
+              return false; // Safely discard corrupt scrape / data error
+            }
+            if (c.Prev_Close && c.Prev_Close > 0 && Math.abs(c.Price - c.Prev_Close) / c.Prev_Close > 0.20) {
+              return false; // Reject sudden unverified single-tick >20% spikes or crashes
+            }
+            return true;
+          });
+
           if (valid.length > 0) {
-            // Merge in today's live sessions if not present
+            // Merge in today's live sessions dynamically anchored to latest valid data
             const todayStr = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })).toISOString().split('T')[0];
             const hasToday = valid.some(r => r.Date === todayStr);
             if (!hasToday) {
-              const liveToday = getLiveTradingSessions();
+              const liveToday = getLiveTradingSessions(valid);
               return { raw: [...valid, ...liveToday], source: 'live_google_sheet_with_realtime_sync' };
             }
             return { raw: valid, source: 'live_google_sheet' };
@@ -282,11 +343,13 @@ export const getLatestSpotRates = (rawRows = []) => {
 
 export const getChartSeriesData = (rawRows = [], selectedCommodity = 'Ingot', selectedMandi = 'Raipur', timeframe = '1M') => {
   const deterministicHistorical = getDeterministicHistoricalOHLC(selectedCommodity, selectedMandi);
+  const band = COMMODITY_PRICE_BANDS[selectedCommodity];
 
   const filtered = (rawRows || []).filter(r => 
     (r.Commodity || '').toLowerCase().trim() === selectedCommodity.toLowerCase().trim() &&
     (r.Mandi || '').toLowerCase().trim() === selectedMandi.toLowerCase().trim() &&
-    Number(r.Price) > 0
+    Number(r.Price) > 0 &&
+    (!band || (Number(r.Price) >= band.min && Number(r.Price) <= band.max))
   );
 
   const dateMap = new Map();
