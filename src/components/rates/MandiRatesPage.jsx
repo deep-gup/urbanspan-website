@@ -104,9 +104,15 @@ export default function MandiRatesPage({ embedded = false }) {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-steel/10 text-brand-navy border border-brand-steel/20 text-xs font-bold uppercase tracking-wider mb-2">
               <BarChart3 className="w-3.5 h-3.5 text-brand-steel" /> Official Indian Steel Mandi Intelligence
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Live Mandi Rates & Financial Charts
-            </h1>
+            {embedded ? (
+              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Live Mandi Rates & Financial Charts
+              </h2>
+            ) : (
+              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Live Mandi Rates & Financial Charts
+              </h1>
+            )}
             <p className="text-slate-600 text-sm mt-1 max-w-2xl leading-relaxed">
               Real-time daily spot price indices for primary & secondary steel across India's premier production mandis. Updated 5x daily during active trading sessions.
             </p>

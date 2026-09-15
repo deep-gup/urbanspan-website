@@ -50,7 +50,13 @@
   </url>
   <url>
     <loc>https://urbanspaninfra.co.in/locations</loc>
-    <lastmod>2026-09-02</lastmod>
+    <lastmod>2026-09-15</lastmod>
+    <priority>0.90</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://urbanspaninfra.co.in/compare/sail-tmt-alternative-skysail</loc>
+    <lastmod>2026-09-15</lastmod>
     <priority>0.90</priority>
     <changefreq>weekly</changefreq>
   </url>

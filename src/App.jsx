@@ -1,34 +1,48 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { Routes, Route, useLocation, useNavigate, Link, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import BottomTabBar from './components/BottomTabBar';
 import Hero from './components/Hero';
-import AboutUs from './components/AboutUs';
 import ProductCatalog from './components/ProductCatalog';
-import ProductDetailsPage from './components/ProductDetailsPage';
-import CartPage from './components/CartPage';
 import DynamicForm from './components/DynamicForm';
-import ContactUs from './components/ContactUs';
-import CustomerPortal from './components/CustomerPortal';
 import LiveChatWidget from './components/LiveChatWidget';
 import ApiConfigModal from './components/ApiConfigModal';
 import MobileDashboard from './components/MobileDashboard';
 import News from './components/News';
-import NewsArticlePage from './components/NewsArticlePage';
-import MandiRatesPage from './components/rates/MandiRatesPage';
-import AnalysisHub from './components/analysis/AnalysisHub';
-import LocationHubPage from './components/locations/LocationHubPage';
-import LocationsDirectory from './components/locations/LocationsDirectory';
-import PODUpload from './pages/PODUpload';
-import SailAlternativeComparison from './components/SailAlternativeComparison';
 import SEO from './components/SEO';
 import LatestNewsPreview from './components/LatestNewsPreview';
 import AppShowcase from './components/AppShowcase';
+import WhatsAppQuickQuote from './components/WhatsAppQuickQuote';
 import { CartProvider } from './context/CartContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Building2, ShieldCheck, Factory, Send, Mail } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+
+// Lazy-loaded routes for code-splitting and rapid initial load
+const AboutUs = React.lazy(() => import('./components/AboutUs'));
+const ProductDetailsPage = React.lazy(() => import('./components/ProductDetailsPage'));
+const CartPage = React.lazy(() => import('./components/CartPage'));
+const ContactUs = React.lazy(() => import('./components/ContactUs'));
+const CustomerPortal = React.lazy(() => import('./components/CustomerPortal'));
+const NewsArticlePage = React.lazy(() => import('./components/NewsArticlePage'));
+const MandiRatesPage = React.lazy(() => import('./components/rates/MandiRatesPage'));
+const AnalysisHub = React.lazy(() => import('./components/analysis/AnalysisHub'));
+const LocationHubPage = React.lazy(() => import('./components/locations/LocationHubPage'));
+const LocationsDirectory = React.lazy(() => import('./components/locations/LocationsDirectory'));
+const PODUpload = React.lazy(() => import('./pages/PODUpload'));
+const SailAlternativeComparison = React.lazy(() => import('./components/SailAlternativeComparison'));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-[50vh] flex items-center justify-center p-8 bg-slate-50">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-8 h-8 rounded-full border-3 border-brand-steel border-t-transparent animate-spin"></div>
+        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Loading Urbanspan Network...</p>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const location = useLocation();
@@ -213,7 +227,8 @@ export default function App() {
       {/* Main Pages */}
       <main className="flex-1 pb-16 lg:pb-0">
         <ErrorBoundary>
-          <Routes>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Routes>
           <Route path="/" element={
             isMobile ? (
               <>
@@ -387,6 +402,7 @@ export default function App() {
           {/* Catch-all Fallback */}
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
 
@@ -502,6 +518,9 @@ export default function App() {
           </div>
         </footer>
       )}
+
+      {/* Floating Instant WhatsApp RFQ Trigger */}
+      <WhatsAppQuickQuote />
 
       {/* Bottom Tab Bar (Mobile) */}
       <BottomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
