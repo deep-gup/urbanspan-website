@@ -34,7 +34,7 @@ export default function WhatsAppQuickQuote() {
   };
 
   return (
-    <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 font-sans">
+    <div className="fixed bottom-20 right-4 lg:bottom-6 lg:left-6 sm:bottom-20 sm:left-6 z-40 font-sans">
       {/* Expanded Quick Quote Drawer */}
       {isOpen && (
         <div className="mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">

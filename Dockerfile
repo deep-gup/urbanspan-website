@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
 
-ARG CACHEBUST=20260915_01
+ARG CACHEBUST=20260915_02
 RUN echo "Cache bust: $CACHEBUST"
 
 COPY . .
