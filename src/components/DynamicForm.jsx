@@ -272,6 +272,8 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
 
       const payloadToSubmit = {
         ...formData,
+        destination: formData.destination || formData.city || null,
+        city: formData.city || formData.destination || null,
         product_id: formData.product_id || selectedProduct?.id || null,
         product_name: formData.product_name || selectedProduct?.name || null,
         sku: formData.sku || selectedProduct?.sku || null,
@@ -738,12 +740,29 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
             )}
 
             <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider flex items-center justify-between">
+                <span>📍 Delivery Destination / Project Site (City & State)</span>
+                <span className="text-[10px] text-slate-400 font-normal normal-case">Helps calculate accurate F.O.R. freight</span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Jaipur / Kota (Rajasthan), Indore (MP), Raipur, or Project Site Location..."
+                value={formData.destination || formData.city || ''}
+                onChange={(e) => {
+                  handleInputChange('destination', e.target.value);
+                  handleInputChange('city', e.target.value);
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                Project Site Location & Delivery Notes (Optional)
+                Project Site Details & Delivery Notes (Optional)
               </label>
               <textarea
                 rows={3}
-                placeholder="Specify delivery destination (e.g. Indore Ring Road Project Site), required billing terms, or preferred mill brand..."
+                placeholder="Specify unloading site details, required billing terms, or preferred mill brand..."
                 value={formData.notes || ''}
                 onChange={(e) => handleInputChange('notes', e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors resize-none"

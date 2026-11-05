@@ -324,7 +324,7 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
     
     const deliveryType = quoteData.delivery_type || quoteData.quote_type || 'for';
     const isFOR = deliveryType === 'for' || deliveryType === 'for_delivered';
-    const deliveryDestination = quoteData.destination || quoteData.delivery_destination || inq.custom_data?.destination || inq.custom_data?.city || 'Indore Project Site';
+    const deliveryDestination = quoteData.destination || quoteData.delivery_destination || inq.custom_data?.destination || inq.custom_data?.delivery_location || inq.custom_data?.city || '';
     
     const items = Array.isArray(quoteData.items) && quoteData.items.length > 0
       ? quoteData.items
@@ -430,7 +430,7 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
                   <span class="${isFOR ? 'badge-for' : 'badge-ex'}">${isFOR ? 'F.O.R.' : 'EXW'}</span>
                 </div>
                 <div style="font-size: 11px; color: #475569; margin-top: 2px;">
-                  Destination: <strong>${deliveryDestination || (isFOR ? 'Indore Project Site' : 'Ex-Raipur Mill')}</strong>
+                  Destination: <strong>${deliveryDestination || (isFOR ? 'Site / Destination (Pending confirmation)' : 'Ex-Raipur Mill')}</strong>
                 </div>
                 <div style="font-size: 11px; color: #dc2626; font-weight: 600; margin-top: 2px;">Rate Validity: 24 Hours Spot Rate</div>
               </div>
@@ -1746,7 +1746,7 @@ export default function CustomerPortal({ customerUser, setCustomerUser, appVersi
                   
                   const deliveryType = quoteData.delivery_type || quoteData.quote_type || 'for';
                   const isFOR = deliveryType === 'for' || deliveryType === 'for_delivered';
-                  const deliveryDestination = quoteData.destination || quoteData.delivery_destination || inq.custom_data?.destination || inq.custom_data?.city || 'Indore Project Site';
+                  const deliveryDestination = quoteData.destination || quoteData.delivery_destination || inq.custom_data?.destination || inq.custom_data?.delivery_location || inq.custom_data?.city || '';
                   
                   const items = Array.isArray(quoteData.items) && quoteData.items.length > 0
                     ? quoteData.items

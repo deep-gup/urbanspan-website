@@ -278,6 +278,8 @@ export default function CartPage({ customerUser }) {
         attachments: attachedFiles,
         custom_data: {
           delivery_location: buyerInfo.delivery_location,
+          destination: buyerInfo.delivery_location,
+          city: buyerInfo.delivery_location,
           site_notes: buyerInfo.site_notes,
           total_tonnage: totalQuantity,
           formatted_total_units: formattedTotalUnits,
