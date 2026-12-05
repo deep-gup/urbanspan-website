@@ -9,6 +9,8 @@ import {
   stripMarkdown,
   estimateReadTime,
   classifyArticle,
+  cleanNewsTitle,
+  extractMetricPills,
   getArticleSlug,
 } from '../utils/newsUtils';
 
@@ -68,6 +70,8 @@ export default function LatestNewsPreview() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {articles.map((article, idx) => {
             const cat = classifyArticle(article);
+            const displayTitle = cleanNewsTitle(article.Title);
+            const metrics = extractMetricPills(article);
             const excerpt = stripMarkdown(article.Content, 180);
             const readTime = estimateReadTime(article.Content);
             return (
@@ -94,8 +98,21 @@ export default function LatestNewsPreview() {
                   </div>
 
                   <h3 className="font-heading text-lg font-bold text-brand-navy mb-2 line-clamp-2 group-hover:text-brand-steel transition-colors">
-                    {article.Title}
+                    {displayTitle}
                   </h3>
+
+                  {metrics.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-2.5">
+                      {metrics.slice(0, 2).map((m) => (
+                        <span
+                          key={m}
+                          className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/80 text-[10px] font-semibold"
+                        >
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <p className="text-slate-600 text-sm line-clamp-3 mb-4 flex-1 leading-relaxed">
                     {excerpt}

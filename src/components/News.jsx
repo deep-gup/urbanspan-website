@@ -25,6 +25,8 @@ import {
   stripMarkdown,
   estimateReadTime,
   classifyArticle,
+  cleanNewsTitle,
+  extractMetricPills,
   getArticleSlug,
 } from '../utils/newsUtils';
 
@@ -94,11 +96,13 @@ export default function News() {
     setVisibleCount(PAGE_SIZE);
   }, [searchQuery, selectedCategory, sortOrder]);
 
-  // Enrich articles once with category, clean excerpt, and read time
+  // Enrich articles once with category, cleaned headline, metric pills, excerpt, and read time
   const enrichedArticles = useMemo(() => {
     return (rawArticles || []).map((article) => ({
       ...article,
       _category: classifyArticle(article),
+      _displayTitle: cleanNewsTitle(article.Title),
+      _metrics: extractMetricPills(article),
       _excerpt: stripMarkdown(article.Content, 200),
       _readTime: estimateReadTime(article.Content),
       _slug: getArticleSlug(article),
@@ -300,8 +304,21 @@ export default function News() {
               </div>
 
               <h3 className="font-heading text-xl sm:text-3xl font-extrabold text-white mb-3 leading-snug group-hover:text-brand-steel-light transition-colors">
-                {featuredArticle.Title}
+                {featuredArticle._displayTitle}
               </h3>
+
+              {Array.isArray(featuredArticle._metrics) && featuredArticle._metrics.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {featuredArticle._metrics.map((metric) => (
+                    <span
+                      key={metric}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-emerald-200"
+                    >
+                      {metric}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <p className="text-slate-300 text-sm sm:text-base line-clamp-3 mb-6 max-w-4xl leading-relaxed">
                 {featuredArticle._excerpt}
@@ -364,8 +381,22 @@ export default function News() {
 
                   {/* Title */}
                   <h3 className="font-heading text-lg font-bold text-brand-navy mb-2.5 line-clamp-2 leading-snug group-hover:text-brand-steel transition-colors">
-                    {article.Title}
+                    {article._displayTitle}
                   </h3>
+
+                  {/* Key Metric Pills */}
+                  {Array.isArray(article._metrics) && article._metrics.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {article._metrics.map((metric) => (
+                        <span
+                          key={metric}
+                          className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/80 text-[11px] font-semibold"
+                        >
+                          {metric}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Clean Plain-Text Excerpt */}
                   <p className="text-slate-600 text-sm line-clamp-3 mb-5 flex-1 leading-relaxed">

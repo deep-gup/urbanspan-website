@@ -221,6 +221,95 @@ export function classifyArticle(article) {
 }
 
 /**
+ * Strips repetitive boilerplate prefixes/suffixes from automated headlines
+ * so the actual news hook appears immediately on cards and lists.
+ *
+ * @param {string} rawTitle
+ * @returns {string}
+ */
+export function cleanNewsTitle(rawTitle) {
+  if (!rawTitle || typeof rawTitle !== 'string') return 'Steel Market Update';
+
+  let title = rawTitle.trim();
+
+  // 1. Strip repetitive edition prefixes (already shown in the category badge)
+  title = title.replace(
+    /^(?:Morning Brief|Midday Market Analysis|Midday Policy & Market Analysis|Evening Market Outlook|Evening Market Wrap|Daily Steel Market Briefing|Weekly Steel & Cement Wrap|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(?:Morning|Midday|Evening)\s+(?:Brief|Update|Wrap|Outlook|Analysis)):\s*/i,
+    ''
+  );
+
+  // 2. Strip repeated subtitle "Steel Rebar and Cement Market Update — "
+  title = title.replace(/^Steel Rebar and Cement Market Update\s*[—–\-:]\s*/i, '');
+
+  // 3. Strip repetitive trailing filler (", and Trade Strategy", ", and Friday Forecast", ", and Weekend Sourcing", etc.)
+  title = title.replace(
+    /,?\s*(?:and|&)\s+(?:(?:Weekend|Mid-Week|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Next-Day|Regional|Central India|Q[1-4]|January|February|March|April|May|June|July|August|September|October|November|December)\s+)*(?:Trade\s+Strategy|Strategy|Forecast|Sourcing|Trader\s+Outlook|Market\s+Outlook|Outlook)\s*$/i,
+    ''
+  );
+
+  // Clean dangling punctuation
+  title = title.replace(/[\s,—–\-:]+$/, '').trim();
+
+  // Safety fallback if stripping emptied the title
+  return title.length >= 8 ? title : rawTitle.trim();
+}
+
+/**
+ * Extracts up to 3 compact market metric pills (e.g. "Indore TMT ₹49,200", "Repo 6.00%")
+ * from an article's title so cards are instantly scannable.
+ *
+ * @param {Object} article
+ * @returns {Array<string>}
+ */
+export function extractMetricPills(article) {
+  const title = String(article?.Title || '');
+  if (!title) return [];
+
+  const pills = [];
+  const addPill = (label) => {
+    if (label && !pills.includes(label) && pills.length < 3) {
+      pills.push(label);
+    }
+  };
+
+  const numInr = '(₹\\d+(?:,\\d+)*(?:\\.\\d+)?)';
+  const numUsd = '(\\$\\d+(?:,\\d+)*(?:\\.\\d+)?)';
+
+  // Indore TMT / Billet
+  const indoreTmt = title.match(new RegExp(`Indore\\s+(?:12mm\\s+)?TMT[^₹,]*?${numInr}`, 'i'));
+  if (indoreTmt) addPill(`Indore TMT ${indoreTmt[1]}`);
+
+  const indoreBillet = title.match(new RegExp(`Indore\\s+Billet[^₹,]*?${numInr}`, 'i'));
+  if (indoreBillet) addPill(`Indore Billet ${indoreBillet[1]}`);
+
+  // Raipur Billet / TMT
+  const raipurBillet = title.match(new RegExp(`Raipur\\s+Billet[^₹,]*?${numInr}`, 'i'));
+  if (raipurBillet) addPill(`Raipur Billet ${raipurBillet[1]}`);
+
+  // Mumbai Rebar
+  const mumbaiRebar = title.match(new RegExp(`Mumbai\\s+(?:BF\\s+)?Rebar[^₹,]*?${numInr}`, 'i'));
+  if (mumbaiRebar) addPill(`Mumbai Rebar ${mumbaiRebar[1]}`);
+
+  // Repo Rate
+  const repo = title.match(/(\d\.\d{2}%)\s+Repo Rate|Repo Rate[^0-9,]*?(\d\.\d{2}%)/i);
+  if (repo) addPill(`Repo ${repo[1] || repo[2]}`);
+
+  // CME HRC
+  const hrc = title.match(new RegExp(`CME\\s+HRC[^$,]*?${numUsd}`, 'i'));
+  if (hrc) addPill(`CME HRC ${hrc[1]}`);
+
+  // Iron Ore
+  const ironOre = title.match(new RegExp(`Iron\\s+Ore[^$,]*?${numUsd}`, 'i'));
+  if (ironOre) addPill(`Iron Ore ${ironOre[1]}`);
+
+  // Coking / Thermal Coal
+  const coal = title.match(new RegExp(`(Coking|Thermal)\\s+Coal[^$,]*?${numUsd}`, 'i'));
+  if (coal) addPill(`${coal[1]} Coal ${coal[2]}`);
+
+  return pills;
+}
+
+/**
  * Generates consistent URL slug for any news article.
  */
 export function getArticleSlug(article) {

@@ -8,6 +8,8 @@ import {
   formatNewsDate,
   stripMarkdown,
   classifyArticle,
+  cleanNewsTitle,
+  extractMetricPills,
   getArticleSlug,
 } from '../utils/newsUtils';
 
@@ -133,6 +135,8 @@ export default function MobileDashboard({ customerUser, onNavigate, appVersion, 
           `}</style>
           {recentNews.map((article, idx) => {
             const cat = classifyArticle(article);
+            const displayTitle = cleanNewsTitle(article.Title);
+            const metrics = extractMetricPills(article);
             const excerpt = stripMarkdown(article.Content, 140);
             return (
               <Link
@@ -149,9 +153,18 @@ export default function MobileDashboard({ customerUser, onNavigate, appVersion, 
                     {formatNewsDate(article.Date, { includeTime: false, relative: true, short: true })}
                   </span>
                 </div>
-                <h4 className="font-heading text-[15px] font-bold text-slate-900 line-clamp-2 mb-1.5 leading-snug">
-                  {article.Title}
+                <h4 className="font-heading text-[15px] font-bold text-slate-900 line-clamp-2 mb-2 leading-snug">
+                  {displayTitle}
                 </h4>
+                {metrics.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {metrics.slice(0, 2).map((m) => (
+                      <span key={m} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <p className="text-xs text-slate-500 line-clamp-2 flex-1 leading-relaxed">
                   {excerpt}
                 </p>
