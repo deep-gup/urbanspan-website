@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Clock, User, ArrowLeft, Loader2, Factory, Languages, Share2, Check } from 'lucide-react';
 import SEO from './SEO';
 import { EDITORIAL_NEWS } from '../data/editorialNews';
+import { NEWS_CSV_URL, formatNewsDate } from '../utils/newsUtils';
 
 export default function NewsArticlePage() {
   const { id } = useParams();
@@ -33,9 +34,7 @@ export default function NewsArticlePage() {
       }
 
       try {
-        const csvUrl = import.meta.env.VITE_NEWS_CSV_URL || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQtAw5mWnVAiJUNPPOLjHMCciLhcMf4feXQ9wH_ZmLIUvAWhRacvPHMY4bHyKZWusOCA4gGCymy7p9g/pub?output=csv';
-
-        const response = await fetch(csvUrl, { cache: 'no-store' });
+        const response = await fetch(NEWS_CSV_URL, { cache: 'no-store' });
         const csvText = await response.text();
 
         Papa.parse(csvText, {
@@ -68,12 +67,7 @@ export default function NewsArticlePage() {
     fetchArticle();
   }, [id]);
 
-  const formatDate = (isoString) => {
-    if (!isoString) return 'Recent';
-    const date = new Date(isoString);
-    if (isNaN(date.getTime())) return isoString;
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
-  };
+  const formatDate = (isoString) => formatNewsDate(isoString, { includeTime: true, relative: false });
 
   const translateText = async (text, targetLang = 'hi') => {
     if (!text) return '';

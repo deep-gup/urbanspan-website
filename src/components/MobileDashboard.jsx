@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import Papa from 'papaparse';
-import { PackageSearch, FileText, User, ChevronRight, ShieldCheck, Zap, Newspaper, Loader2, ArrowRight, RefreshCw, Download } from 'lucide-react';
+import { PackageSearch, FileText, User, ChevronRight, ShieldCheck, Zap, Newspaper, Loader2, ArrowRight, RefreshCw, Download, Clock } from 'lucide-react';
+import {
+  NEWS_CSV_URL,
+  sortNewsArticles,
+  formatNewsDate,
+  stripMarkdown,
+  classifyArticle,
+  getArticleSlug,
+} from '../utils/newsUtils';
 
 export default function MobileDashboard({ customerUser, onNavigate, appVersion, onCheckUpdate, isUpdating, otaStatus }) {
   const [recentNews, setRecentNews] = useState([]);
@@ -9,19 +18,14 @@ export default function MobileDashboard({ customerUser, onNavigate, appVersion, 
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const csvUrl = import.meta.env.VITE_NEWS_CSV_URL;
-        if (!csvUrl) {
-          setLoadingNews(false);
-          return;
-        }
-        const response = await fetch(csvUrl, { cache: 'no-store' });
+        const response = await fetch(NEWS_CSV_URL, { cache: 'no-store' });
         const csvText = await response.text();
         Papa.parse(csvText, {
           header: true,
           skipEmptyLines: true,
           complete: (results) => {
-            const sortedData = results.data.sort((a, b) => new Date(b.Date || 0) - new Date(a.Date || 0));
-            setRecentNews(sortedData.slice(0, 3));
+            const sortedData = sortNewsArticles(results.data || [], 'newest');
+            setRecentNews(sortedData.slice(0, 5));
             setLoadingNews(false);
           },
           error: () => setLoadingNews(false)
@@ -127,24 +131,38 @@ export default function MobileDashboard({ customerUser, onNavigate, appVersion, 
               display: none;
             }
           `}</style>
-          {recentNews.map((article, idx) => (
-            <div 
-              key={article.ID || idx} 
-              onClick={() => onNavigate('news')}
-              className="min-w-[260px] max-w-[260px] bg-white rounded-3xl p-5 shadow-sm border border-slate-200 snap-center shrink-0 active:scale-[0.98] transition-transform cursor-pointer flex flex-col"
-            >
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand-steel uppercase tracking-wider mb-2">
-                <Newspaper className="w-3.5 h-3.5" />
-                {article.Date ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(article.Date)) : 'Recent'}
-              </div>
-              <h4 className="font-heading text-[15px] font-bold text-slate-900 line-clamp-2 mb-1.5 leading-snug">
-                {article.Title}
-              </h4>
-              <p className="text-xs text-slate-500 line-clamp-2 flex-1">
-                {article.Content}
-              </p>
-            </div>
-          ))}
+          {recentNews.map((article, idx) => {
+            const cat = classifyArticle(article);
+            const excerpt = stripMarkdown(article.Content, 140);
+            return (
+              <Link
+                key={article.ID || idx}
+                to={`/news/${getArticleSlug(article)}`}
+                className="min-w-[270px] max-w-[270px] bg-white rounded-3xl p-5 shadow-sm border border-slate-200 snap-center shrink-0 active:scale-[0.98] transition-transform cursor-pointer flex flex-col"
+              >
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider border ${cat.badgeClass}`}>
+                    {cat.label}
+                  </span>
+                  <span className="flex items-center gap-1 text-[10px] font-bold text-brand-steel">
+                    <Clock className="w-3 h-3" />
+                    {formatNewsDate(article.Date, { includeTime: false, relative: true, short: true })}
+                  </span>
+                </div>
+                <h4 className="font-heading text-[15px] font-bold text-slate-900 line-clamp-2 mb-1.5 leading-snug">
+                  {article.Title}
+                </h4>
+                <p className="text-xs text-slate-500 line-clamp-2 flex-1 leading-relaxed">
+                  {excerpt}
+                </p>
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
+                  <span className="text-[11px] font-bold text-brand-steel flex items-center gap-1">
+                    Read Briefing <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       ) : (
         <div className="px-5 py-8 text-center bg-white rounded-3xl border border-slate-200 shadow-sm">
