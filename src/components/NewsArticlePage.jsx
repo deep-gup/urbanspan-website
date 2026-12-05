@@ -1,14 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import Papa from 'papaparse';
 import { useParams, Link } from 'react-router-dom';
-import { Clock, User, ArrowLeft, Loader2, Factory, Languages, Share2, Check } from 'lucide-react';
+import { Clock, User, ArrowLeft, ArrowRight, Loader2, Factory, Languages, Share2, Check, TrendingUp, Package, MapPin } from 'lucide-react';
 import SEO from './SEO';
 import { EDITORIAL_NEWS } from '../data/editorialNews';
-import { NEWS_CSV_URL, formatNewsDate } from '../utils/newsUtils';
+import {
+  NEWS_CSV_URL,
+  formatNewsDate,
+  parseNewsDate,
+  sortNewsArticles,
+  stripMarkdown,
+  cleanNewsTitle,
+  getArticleSlug
+} from '../utils/newsUtils';
 
 export default function NewsArticlePage() {
   const { id } = useParams();
   const [article, setArticle] = useState(null);
+  const [relatedArticles, setRelatedArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showHindi, setShowHindi] = useState(false);
@@ -29,6 +38,7 @@ export default function NewsArticlePage() {
 
       if (editorialMatch) {
         setArticle(editorialMatch);
+        setRelatedArticles(EDITORIAL_NEWS.filter(a => a.ID !== editorialMatch.ID).slice(0, 3));
         setLoading(false);
         return;
       }
@@ -42,13 +52,15 @@ export default function NewsArticlePage() {
           skipEmptyLines: true,
           complete: (results) => {
             const targetId = String(id || '').toLowerCase();
-            const found = results.data.find(a => 
+            const allSorted = sortNewsArticles(results.data || [], 'newest');
+            const found = allSorted.find(a => 
               (a?.ID && String(a.ID).toLowerCase() === targetId) || 
               (a?.Title && typeof a.Title === 'string' && encodeURIComponent(a.Title.replace(/\s+/g, '-').toLowerCase()) === targetId)
             );
             
             if (found) {
               setArticle(found);
+              setRelatedArticles(allSorted.filter(a => String(a.ID) !== String(found.ID)).slice(0, 3));
             } else {
               setError('Article not found.');
             }
@@ -215,6 +227,7 @@ export default function NewsArticlePage() {
   if (error || !article) {
     return (
       <div className="pt-32 pb-24 min-h-screen flex flex-col items-center justify-center">
+        <SEO title="Article Not Found" robots="noindex, nofollow" />
         <div className="bg-red-50 text-red-600 p-8 rounded-xl border border-red-100 max-w-md text-center">
           <p className="font-bold text-lg mb-2">Error</p>
           <p className="opacity-80 mb-6">{error || 'Article not found.'}</p>
@@ -224,35 +237,47 @@ export default function NewsArticlePage() {
     );
   }
 
-  const currentTitle = showHindi && hindiTranslation ? hindiTranslation.Title : article.Title;
+  const rawTitle = showHindi && hindiTranslation ? hindiTranslation.Title : article.Title;
+  const currentTitle = showHindi ? rawTitle : cleanNewsTitle(rawTitle);
   const currentContent = showHindi && hindiTranslation ? hindiTranslation.Content : article.Content;
+  const canonicalUrl = `https://urbanspaninfra.co.in/news/${encodeURIComponent(article?.ID || id || '')}`;
+  const parsedDate = parseNewsDate(article.Date);
+  const isoDate = parsedDate ? parsedDate.toISOString() : new Date().toISOString();
+  const cleanDescription = stripMarkdown(currentContent, 160) || currentTitle;
 
   const articleStructuredData = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": currentTitle,
     "image": [article.ImageURL || "https://urbanspaninfra.co.in/images/hero_banner.jpg"],
-    "datePublished": article.Date || new Date().toISOString(),
+    "datePublished": isoDate,
+    "dateModified": isoDate,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": canonicalUrl
+    },
     "author": [{
-      "@type": "Person",
-      "name": article.Author || "Urbanspan Research Desk"
+      "@type": "Organization",
+      "name": article.Author || "Urbanspan Research Desk",
+      "url": "https://urbanspaninfra.co.in"
     }],
     "publisher": {
       "@type": "Organization",
       "name": "Urbanspan Infrastructure Pvt. Ltd.",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://urbanspaninfra.co.in/public/urbanspan-logo.png"
+        "url": "https://urbanspaninfra.co.in/urbanspan-logo-cropped.png"
       }
     },
-    "description": currentContent ? currentContent.substring(0, 160) : currentTitle
+    "description": cleanDescription
   };
 
   return (
     <div className="pt-24 pb-16 bg-slate-50 min-h-screen">
       <SEO 
         title={currentTitle} 
-        description={currentContent.substring(0, 150) + '...'} 
+        description={cleanDescription} 
+        url={canonicalUrl}
         image={article.ImageURL}
         type="article"
         structuredData={articleStructuredData}
@@ -307,8 +332,69 @@ export default function NewsArticlePage() {
             <div className="prose prose-lg prose-slate prose-brand max-w-none text-slate-600 prose-p:leading-relaxed">
               {renderContent(currentContent)}
             </div>
+
+            {/* Contextual Internal SEO Links */}
+            <div className="mt-10 pt-8 border-t border-slate-200">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                Explore Live Market Tools &amp; Supply Hubs
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Link
+                  to="/rates"
+                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-50 hover:bg-brand-navy hover:text-white border border-slate-200 transition-colors group"
+                >
+                  <TrendingUp className="w-4 h-4 text-brand-steel group-hover:text-emerald-300 shrink-0" />
+                  <span className="text-xs font-bold">Live Steel Mandi Rates</span>
+                </Link>
+                <Link
+                  to="/products"
+                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-50 hover:bg-brand-navy hover:text-white border border-slate-200 transition-colors group"
+                >
+                  <Package className="w-4 h-4 text-brand-steel group-hover:text-emerald-300 shrink-0" />
+                  <span className="text-xs font-bold">Fe-550D TMT &amp; Structural Catalog</span>
+                </Link>
+                <Link
+                  to="/locations/steel-distributor-indore"
+                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-50 hover:bg-brand-navy hover:text-white border border-slate-200 transition-colors group"
+                >
+                  <MapPin className="w-4 h-4 text-brand-steel group-hover:text-emerald-300 shrink-0" />
+                  <span className="text-xs font-bold">Indore &amp; MP Supply Hub</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </article>
+
+        {/* Related Market Briefings */}
+        {Array.isArray(relatedArticles) && relatedArticles.length > 0 && (
+          <section className="mb-12">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-heading text-xl font-bold text-brand-navy">Latest Related Briefings</h2>
+              <Link to="/news" className="text-xs font-bold text-brand-steel hover:text-brand-navy flex items-center gap-1">
+                All Insights <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedArticles.map((rel, idx) => (
+                <Link
+                  key={rel.ID || idx}
+                  to={`/news/${getArticleSlug(rel)}`}
+                  className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-steel/40 hover:shadow-md transition-all flex flex-col"
+                >
+                  <span className="text-[11px] font-bold text-brand-steel mb-2">
+                    {formatNewsDate(rel.Date, { includeTime: false, relative: true })}
+                  </span>
+                  <h3 className="font-heading text-sm font-bold text-brand-navy line-clamp-2 mb-2 leading-snug">
+                    {cleanNewsTitle(rel.Title)}
+                  </h3>
+                  <p className="text-xs text-slate-500 line-clamp-2 flex-1">
+                    {stripMarkdown(rel.Content, 110)}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* CTA Section */}
         <div className="bg-brand-navy-dark rounded-3xl p-8 sm:p-12 text-center text-white relative overflow-hidden shadow-xl">

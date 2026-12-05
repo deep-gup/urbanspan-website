@@ -8,12 +8,16 @@ export default function SEO({
   image, 
   type = 'website',
   keywords,
+  robots,
   structuredData
 }) {
   const siteName = 'Urbanspan Infrastructure Pvt. Ltd.';
   const fullTitle = title ? `${title} | ${siteName}` : siteName;
   const defaultDescription = 'Primary Steel Distribution & Industrial Warehousing Network. Supplying structural steel, TMT Rebars, and heavy industrial metals.';
-  const pageUrl = url || (typeof window !== 'undefined' ? window.location.href : 'https://urbanspaninfra.co.in');
+  const cleanWindowUrl = typeof window !== 'undefined'
+    ? `https://urbanspaninfra.co.in${window.location.pathname}`
+    : 'https://urbanspaninfra.co.in';
+  const pageUrl = url || cleanWindowUrl;
   
   // Format image URL to absolute if relative
   let ogImage = image || 'https://urbanspaninfra.co.in/images/hero_banner.jpg';
@@ -27,6 +31,7 @@ export default function SEO({
       <meta key="meta-title" name="title" content={fullTitle} />
       <meta key="meta-description" name="description" content={description || defaultDescription} />
       {keywords && <meta key="meta-keywords" name="keywords" content={keywords} />}
+      {robots && <meta key="meta-robots" name="robots" content={robots} />}
       <link key="canonical" rel="canonical" href={pageUrl} />
       
       {/* Open Graph / WhatsApp / Facebook / LinkedIn */}

@@ -399,8 +399,24 @@ export default function App() {
             } />
           )}
 
-          {/* Catch-all Fallback */}
-          <Route path="*" element={<Navigate to="/products" replace />} />
+          {/* Catch-all 404 Fallback (noindex to prevent soft-404 indexing) */}
+          <Route path="*" element={
+            <div className="pt-32 pb-24 px-4 text-center max-w-lg mx-auto">
+              <SEO title="Page Not Found" robots="noindex, nofollow" />
+              <h1 className="font-heading text-3xl font-extrabold text-brand-navy mb-3">Page Not Found</h1>
+              <p className="text-slate-600 text-sm mb-6">
+                The page you requested doesn&apos;t exist or may have moved. Explore our live steel catalog, mandi rates, or industry insights below.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link to="/products" className="px-5 py-2.5 rounded-xl bg-brand-navy text-white text-sm font-bold hover:opacity-95">
+                  Browse Steel Catalog
+                </Link>
+                <Link to="/news" className="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-bold hover:bg-slate-50">
+                  News &amp; Insights
+                </Link>
+              </div>
+            </div>
+          } />
         </Routes>
           </Suspense>
         </ErrorBoundary>
