@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Settings, User, ChevronRight, ChevronDown, ShoppingBag, BarChart3, Newspaper, TrendingUp } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -13,6 +13,22 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
   const isNative = Capacitor.isNativePlatform() || (typeof window !== 'undefined' && (window.Capacitor?.isNative || window.location.protocol === 'capacitor:'));
   const { totalCount, totalQuantity, cartItems } = useCart();
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const closeTimeoutRef = useRef(null);
+
+  const openAnalysisMenu = () => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setAnalysisOpen(true);
+  };
+
+  const scheduleCloseAnalysisMenu = () => {
+    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    closeTimeoutRef.current = setTimeout(() => {
+      setAnalysisOpen(false);
+    }, 120);
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-200 shadow-md">
@@ -51,8 +67,8 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
                 <div 
                   key={tab} 
                   className="relative"
-                  onMouseEnter={() => setAnalysisOpen(true)}
-                  onMouseLeave={() => setAnalysisOpen(false)}
+                  onMouseEnter={openAnalysisMenu}
+                  onMouseLeave={scheduleCloseAnalysisMenu}
                 >
                   <Link
                     to="/analysis"
@@ -67,9 +83,14 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${analysisOpen ? 'rotate-180' : ''}`} />
                   </Link>
 
-                  {/* Analysis Dropdown Menu */}
+                  {/* Analysis Dropdown Menu (pt-2 creates a seamless hover bridge with zero dead gap) */}
                   {analysisOpen && (
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div
+                      onMouseEnter={openAnalysisMenu}
+                      onMouseLeave={scheduleCloseAnalysisMenu}
+                      className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-64 z-50"
+                    >
+                      <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
                       <Link
                         to="/analysis?tab=rates"
                         onClick={() => setAnalysisOpen(false)}
@@ -102,6 +123,7 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
                           <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">Steel market reports & intelligence</p>
                         </div>
                       </Link>
+                      </div>
                     </div>
                   )}
                 </div>
