@@ -56,20 +56,38 @@ function normalizeDateStr(rawDate, rawTs) {
 }
 
 /**
- * Rejects corrupt outlier ticks for a given (commodity, mandi) series.
- * Drops any point that deviates by > 8% from the series median price
- * (eliminates rogue scrapes like ₹39,600 on a ₹45,600 Ingot series).
+ * Rejects isolated transient corrupt scrapes for a given (commodity, mandi) series
+ * without discarding genuine multi-month market price shifts (e.g., Sep -> Dec).
+ * A point is only flagged as an outlier if it deviates > 8% from BOTH its nearest
+ * preceding and succeeding distinct-day neighbors (meaning it spiked/crashed and reverted).
  */
 function sanitizeSeriesOutliers(rows) {
   if (!Array.isArray(rows) || rows.length < 3) return rows || [];
-  const prices = rows.map(r => Number(r.Price)).filter(p => p > 0).sort((a, b) => a - b);
-  if (prices.length === 0) return rows;
-  const median = prices[Math.floor(prices.length / 2)];
-  return rows.filter(r => {
-    const p = Number(r.Price);
-    if (!p || p <= 0) return false;
-    return Math.abs(p - median) / median <= 0.08;
+  const sorted = [...rows].sort((a, b) => parseRateTimestamp(a.Timestamp, a.Date) - parseRateTimestamp(b.Timestamp, b.Date));
+
+  // Build daily closing sequence to detect isolated multi-tick rogue scrapes
+  const dayCloses = [];
+  const daySet = new Map();
+  sorted.forEach(r => {
+    daySet.set(r.Date, Number(r.Price));
   });
+  daySet.forEach((price, date) => dayCloses.push({ date, price }));
+
+  const badDates = new Set();
+  for (let i = 1; i < dayCloses.length - 1; i++) {
+    const prev = dayCloses[i - 1].price;
+    const curr = dayCloses[i].price;
+    const next = dayCloses[i + 1].price;
+    // If curr deviates >8% from both prev and next, while prev & next are within 8% of each other
+    const devPrev = Math.abs(curr - prev) / prev;
+    const devNext = Math.abs(curr - next) / next;
+    const neighborSpan = Math.abs(next - prev) / prev;
+    if (devPrev > 0.08 && devNext > 0.08 && neighborSpan <= 0.08) {
+      badDates.add(dayCloses[i].date);
+    }
+  }
+
+  return sorted.filter(r => !badDates.has(r.Date));
 }
 
 export const fetchMarketRatesData = async () => {
