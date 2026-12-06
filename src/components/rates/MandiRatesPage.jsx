@@ -165,17 +165,24 @@ export default function MandiRatesPage({ embedded = false }) {
                     : 'bg-white text-slate-800 border-slate-200 hover:border-brand-steel hover:shadow-xs'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className={`font-bold truncate ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                <div className="flex flex-col gap-0.5 mb-1.5">
+                  <span className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-slate-700'}`}>
                     {c.label}
                   </span>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                    isSelected 
-                      ? 'bg-white/20 text-white' 
-                      : 'bg-slate-100 text-slate-600'
-                  }`}>
-                    {match?.Mandi || selectedMandi}
-                  </span>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className={`text-[10px] font-semibold truncate ${
+                      isSelected ? 'text-slate-300' : 'text-slate-500'
+                    }`}>
+                      {match?.Mandi || selectedMandi}
+                    </span>
+                    {match?.Date && (
+                      <span className={`text-[9px] font-bold shrink-0 ${
+                        isSelected ? 'text-slate-300' : 'text-slate-400'
+                      }`}>
+                        {match.Date.slice(5)}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="text-lg font-black tracking-tight mt-1">
@@ -196,13 +203,28 @@ export default function MandiRatesPage({ embedded = false }) {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
             <div className="flex items-center gap-4">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-2xl font-black text-slate-900 tracking-tight">
                     {selectedCommodity} — {selectedMandi} Mandi
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-50 text-brand-navy border border-blue-200">
-                    Live Spot Benchmark
-                  </span>
+                  {(() => {
+                    const rateDate = activeSpotRate?.Date || '';
+                    const daysOld = rateDate
+                      ? Math.floor((Date.now() - new Date(`${rateDate}T00:00:00+05:30`).getTime()) / 86400000)
+                      : 999;
+                    const isFresh = daysOld <= 2;
+                    return (
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                        isFresh
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}>
+                        {isFresh
+                          ? `Live Spot (${rateDate})`
+                          : (rateDate ? `Last Recorded: ${rateDate}` : 'Awaiting Update')}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <div className="flex items-baseline gap-3 mt-1">
                   <span className="text-3xl font-black text-brand-navy">
