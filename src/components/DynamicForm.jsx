@@ -697,11 +697,10 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Company / Infrastructure Org *
+                    Company / Firm (Optional)
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Metro Infra Projects Ltd"
                     value={formData.company || ''}
                     onChange={(e) => handleInputChange('company', e.target.value)}
@@ -711,11 +710,10 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Business Email *
+                    Business Email (Optional)
                   </label>
                   <input
                     type="email"
-                    required
                     placeholder="e.g. amit.buyer@metroinfra.com"
                     value={formData.email || ''}
                     onChange={(e) => handleInputChange('email', e.target.value)}

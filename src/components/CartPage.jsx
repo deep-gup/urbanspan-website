@@ -238,8 +238,8 @@ export default function CartPage({ customerUser }) {
     e.preventDefault();
     if (cartItems.length === 0) return;
 
-    if (!buyerInfo.name || !buyerInfo.phone || !buyerInfo.email) {
-      setErrorMessage('Please provide your name, phone number, and email address.');
+    if (!buyerInfo.name || !buyerInfo.phone) {
+      setErrorMessage('Please provide your name and phone / WhatsApp number.');
       return;
     }
 
@@ -831,11 +831,10 @@ export default function CartPage({ customerUser }) {
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Business Email Address *
+                      Business Email (Optional)
                     </label>
                     <input
                       type="email"
-                      required
                       placeholder="buyer@infraprojects.com"
                       value={buyerInfo.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}

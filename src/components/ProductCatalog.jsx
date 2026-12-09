@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Layers, CheckCircle2, FileText, ArrowUpRight, Sparkles, RefreshCw, X, ShieldCheck, ShoppingBag, Check } from 'lucide-react';
+import { Search, Filter, Layers, CheckCircle2, FileText, ArrowUpRight, Sparkles, RefreshCw, X, ShieldCheck, ShoppingBag, Check, MessageCircle } from 'lucide-react';
 import { fetchSteelProducts } from '../services/headlessApi';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -329,6 +329,26 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
                       <span>Quote RFQ</span>
                     </button>
                   </div>
+
+                  <a
+                    href={`https://wa.me/919425922225?text=${encodeURIComponent(
+                      `Hi Urbanspan, please share today's rate and delivery terms for ${product.name}${product.sku ? ` (${product.sku})` : ''}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+                        window.gtag('event', 'whatsapp_product_quote', {
+                          event_category: 'lead',
+                          event_label: product.sku || product.name
+                        });
+                      }
+                    }}
+                    className="mt-2 w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Get Today&apos;s Rate on WhatsApp</span>
+                  </a>
                 </div>
 
               </div>

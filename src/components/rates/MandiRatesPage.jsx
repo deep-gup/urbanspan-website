@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { 
   TrendingUp, TrendingDown, RefreshCw, BarChart3, LineChart, 
   CandlestickChart, Download, ArrowRight, MapPin, 
-  Layers, Clock, Sparkles, Building2, Flame
+  Layers, Clock, Sparkles, Building2, Flame, MessageCircle
 } from 'lucide-react';
 import SEO from '../SEO';
 import MarketChart from './MarketChart';
@@ -135,6 +135,18 @@ export default function MandiRatesPage({ embedded = false }) {
               <Download className="w-3.5 h-3.5 text-emerald-600" />
               <span>Export CSV</span>
             </button>
+
+            <a
+              href={`https://wa.me/919425922225?text=${encodeURIComponent(
+                `Hi Urbanspan, please share today's live quote for ${selectedCommodity} (${selectedMandi} Mandi).`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>WhatsApp Quote</span>
+            </a>
 
             <Link
               to="/rfq"

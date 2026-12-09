@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   ArrowLeft, ShieldCheck, Share2, Check, CheckCircle2,
   ChevronRight, ChevronDown, ChevronUp, Layers, Info,
-  ShoppingBag, Plus, Minus
+  ShoppingBag, Plus, Minus, MessageCircle
 } from 'lucide-react';
 import { fetchSteelProducts } from '../services/headlessApi';
 import { useCart } from '../context/CartContext';
@@ -581,6 +581,27 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
               <span>Inquire For Bulk Supply / Dispatch ({customTonnage} {getProductUnit(product)})</span>
               <ChevronRight className="w-5 h-5" />
             </button>
+
+            {/* 1-Tap WhatsApp Rate CTA */}
+            <a
+              href={`https://wa.me/919425922225?text=${encodeURIComponent(
+                `Hi Urbanspan, please share today's best rate for ${customTonnage} ${getProductUnit(product)} of ${product.name}${product.sku ? ` (${product.sku})` : ''}.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+                  window.gtag('event', 'whatsapp_product_quote', {
+                    event_category: 'lead',
+                    event_label: product.sku || product.name
+                  });
+                }
+              }}
+              className="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>Get Instant Rate on WhatsApp ({customTonnage} {getProductUnit(product)})</span>
+            </a>
           </div>
         </div>
 
