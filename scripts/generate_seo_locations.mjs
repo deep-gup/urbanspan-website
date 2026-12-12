@@ -155,4 +155,82 @@ const dirHtml = `<!doctype html>
 </html>`;
 
 fs.writeFileSync(path.join(outDir, 'index.html'), dirHtml, 'utf8');
-console.log(`Generated ${mpLocations.length + 1} static SEO location pages in dist/seo/locations`);
+
+// 3. Generate static crawler HTML for Homepage (/) targeted at non-JS AI bots
+const homeHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urbanspan Infrastructure Pvt. Ltd. | Primary Steel Distribution &amp; Industrial Supply</title>
+  <meta name="description" content="Urbanspan Infrastructure Private Limited is Central India's premier primary steel distributor &amp; warehousing network in Indore, MP. BIS-certified Fe-550D TMT Rebars, Structural Steel, and live mandi rates." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="${baseUrl}/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Urbanspan Infrastructure Pvt. Ltd." />
+  <meta property="og:title" content="Urbanspan Infrastructure Pvt. Ltd. | Primary Steel Distribution &amp; Industrial Supply" />
+  <meta property="og:description" content="Primary Steel Distribution &amp; Industrial Warehousing Network in Indore, Madhya Pradesh. BIS-certified Fe-550D TMT Rebars &amp; Structural Steel." />
+  <meta property="og:url" content="${baseUrl}/" />
+  <meta property="og:image" content="${baseUrl}/urbanspan-logo-large.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "WholesaleStore", "Organization"],
+    "name": "Urbanspan Infrastructure Private Limited",
+    "alternateName": "Urbanspan Steel",
+    "url": "${baseUrl}",
+    "telephone": "+91-94259-22225",
+    "email": "support@urbanspaninfra.co.in",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "115 Scheme 97, Vanijyak Mandi",
+      "addressLocality": "Indore",
+      "addressRegion": "Madhya Pradesh",
+      "postalCode": "452009",
+      "addressCountry": "IN"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 22.6640369, "longitude": 75.8212843 },
+    "areaServed": ["Madhya Pradesh", "Chhattisgarh", "Maharashtra", "Gujarat", "Rajasthan", "Uttar Pradesh"],
+    "sameAs": [
+      "https://maps.app.goo.gl/Nh5C821QtJ6M79589",
+      "https://www.linkedin.com/company/urbanspan-infrastructure"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Urbanspan Infrastructure Private Limited — Primary Steel Distribution &amp; Fe-550D TMT Supply (Indore, MP)</h1>
+    <p>Urbanspan Infrastructure Private Limited (A Gupta &amp; Sons Enterprise, 45+ years steel distribution legacy; CIN: U24100MP2023PTC068612) is a primary steel distributor and industrial warehousing network headquartered at 115 Scheme 97, Vanijyak Mandi, Indore, Madhya Pradesh 452009.</p>
+    <p><strong>Phone / WhatsApp:</strong> +91 94259 22225 | <strong>Email:</strong> support@urbanspaninfra.co.in | <strong>Hours:</strong> Mon–Sat 09:00–19:00 IST</p>
+    <section>
+      <h2>Core Steel Products</h2>
+      <ul>
+        <li><a href="${baseUrl}/products/TMT-SKY">SKYSAIL TMT (Fe-550D BIS IS 1786)</a> — High-ductility seismic TMT rebars (8mm–32mm), primary alternative to SAIL / RINL with batch MTC.</li>
+        <li><a href="${baseUrl}/products/TMT-JINDAL">JINDAL PANTHER TMT (Fe-550D)</a> — Primary blast-furnace TMT bars for heavy infrastructure and RCC.</li>
+        <li><a href="${baseUrl}/products/TMT-BHUMIJA">BHUMIJA TMT BARS</a> — Fe-500 / Fe-550 / Fe-550D reinforcement bars across 8mm–32mm.</li>
+        <li><a href="${baseUrl}/products/TMT-GK">GK TMT</a> — Real Group BIS-certified Fe-500D / Fe-550D TMT rebars.</li>
+        <li><a href="${baseUrl}/products/TMT-ISI">ISI TMT RAIPUR</a> — Raipur secondary rolling mill Fe-550D TMT bars.</li>
+        <li><a href="${baseUrl}/compare/sail-tmt-alternative-skysail">SAIL TMT vs SKYSAIL Technical &amp; Cost Comparison</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Live Steel Mandi Rates &amp; Market Intelligence</h2>
+      <ul>
+        <li><a href="${baseUrl}/rates">Live Steel Mandi Rates Today</a> — Spot ₹/MT benchmarks across Indore, Raipur, Mandi Gobindgarh, Jalna &amp; Durgapur.</li>
+        <li><a href="${baseUrl}/news">Daily Steel Market News &amp; Insights</a></li>
+        <li><a href="${baseUrl}/rfq">Request Wholesale Steel Quotation (RFQ)</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Madhya Pradesh Regional Distribution Hubs</h2>
+      <ul>
+        ${mpLocations.map((l) => `<li><a href="${baseUrl}/locations/${esc(l.slug)}">Steel Distributor ${esc(l.city)} — ${esc(l.headline)}</a></li>`).join('\n        ')}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>`;
+
+fs.writeFileSync(path.join(distDir, 'seo', 'home.html'), homeHtml, 'utf8');
+console.log(`Generated ${mpLocations.length + 2} static SEO pages in dist/seo`);

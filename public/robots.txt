@@ -4,5 +4,66 @@ Disallow: /portal
 Disallow: /cart
 Disallow: /api/
 
-Sitemap: https://urbanspaninfra.co.in/sitemap.xml
+# Explicitly welcome AI Search & Answer Engine crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
 
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /portal
+Disallow: /cart
+Disallow: /api/
+
+# AI Discovery Summary: https://urbanspaninfra.co.in/llms.txt
+Sitemap: https://urbanspaninfra.co.in/sitemap.xml
