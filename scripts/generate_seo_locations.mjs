@@ -114,7 +114,7 @@ for (const loc of mpLocations) {
       <ul>
         <li><a href="${baseUrl}/locations">All Madhya Pradesh Steel Distribution Hubs</a></li>
         <li><a href="${baseUrl}/products">Fe-550D TMT Rebars &amp; Structural Steel Catalog</a></li>
-        <li><a href="${baseUrl}/rates">Live Steel Mandi Rates Today</a></li>
+        <li><a href="${baseUrl}/analysis">Live Steel Mandi Rates Today</a></li>
         <li><a href="${baseUrl}/rfq">Request Bulk Steel Quotation for ${esc(loc.city)}</a></li>
       </ul>
     </nav>
@@ -217,7 +217,7 @@ const homeHtml = `<!doctype html>
     <section>
       <h2>Live Steel Mandi Rates &amp; Market Intelligence</h2>
       <ul>
-        <li><a href="${baseUrl}/rates">Live Steel Mandi Rates Today</a> — Spot ₹/MT benchmarks across Indore, Raipur, Mandi Gobindgarh, Jalna &amp; Durgapur.</li>
+        <li><a href="${baseUrl}/analysis">Live Steel Mandi Rates Today</a> — Spot ₹/MT benchmarks across Indore, Raipur, Mandi Gobindgarh, Jalna &amp; Durgapur.</li>
         <li><a href="${baseUrl}/news">Daily Steel Market News &amp; Insights</a></li>
         <li><a href="${baseUrl}/rfq">Request Wholesale Steel Quotation (RFQ)</a></li>
       </ul>

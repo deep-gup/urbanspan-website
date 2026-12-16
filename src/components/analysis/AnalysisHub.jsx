@@ -14,7 +14,7 @@ export default function AnalysisHub({ defaultTab = 'rates' }) {
   const activeTab = urlTab === 'news' ? 'news' : (urlTab === 'rates' ? 'rates' : defaultTab);
 
   const handleTabChange = (tab) => {
-    setSearchParams({ tab });
+    navigate(tab === 'news' ? '/news' : '/analysis');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -22,15 +22,15 @@ export default function AnalysisHub({ defaultTab = 'rates' }) {
     <div className="min-h-screen bg-slate-50">
       <SEO 
         title={activeTab === 'rates' 
-          ? "Live Steel Mandi Rates & Financial Candlestick Charts" 
+          ? "Live Steel Mandi Rates Today — Mandi Gobindgarh Ingot, Raipur Billet & Indore TMT" 
           : "Steel Industry News & Daily Market Intelligence"}
         description={activeTab === 'rates'
-          ? "Live secondary rolling spot rates, ingot & billet prices, and interactive candlestick OHLC charts for Mandi Gobindgarh, Raipur, Indore, and Jalna."
+          ? "Check today's live steel mandi rates, Mandi Gobindgarh ingot rate today, Raipur MS billet & TMT saria prices, Indore Fe-550D rebar rates, and interactive OHLC charts."
           : "Daily Indian steel and cement industry analysis, price revisions, scrap trends, and infrastructure project procurement intelligence."}
-        keywords="steel mandi rates, saria price today, ingot live rate Raipur, Mandi Gobindgarh steel price, steel market analysis"
-        url={typeof window !== 'undefined' && window.location.pathname.includes('analysis') 
-          ? `https://urbanspaninfra.co.in/analysis${urlTab ? `?tab=${urlTab}` : ''}`
-          : `https://urbanspaninfra.co.in/${activeTab === 'rates' ? 'rates' : 'news'}`}
+        keywords="today ingot rate mandi gobindgarh, steel mandi rates, saria price today, ingot live rate Raipur, Mandi Gobindgarh steel price, steel market analysis"
+        url={activeTab === 'rates'
+          ? 'https://urbanspaninfra.co.in/analysis'
+          : 'https://urbanspaninfra.co.in/news'}
       />
 
       {/* Main Analysis Top Segment Switcher Banner */}

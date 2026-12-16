@@ -19,7 +19,10 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  // Section Matrix State
+  // Collapsible technical options for faster mobile conversion
+  const isContactForm = formName === 'contact_us';
+  const hasPreselectedProduct = Boolean(defaultValues?.preselectedProduct || defaultValues?.product_id);
+  const [showAdvancedSpecs, setShowAdvancedSpecs] = useState(hasPreselectedProduct);
   const [showSectionMatrix, setShowSectionMatrix] = useState(false);
   const [sectionMatrix, setSectionMatrix] = useState({
     '8mm': '',
@@ -50,7 +53,15 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
         setSchema(schemaData || { name: 'Commercial Steel RFQ Submission', fields: [] });
         setProducts(productsData || []);
 
-        const initialData = { ...defaultValues };
+        const initialData = {
+          ...(customerUser ? {
+            name: customerUser.name || '',
+            email: customerUser.email || '',
+            phone: customerUser.phone || customerUser.mobile || '',
+            company: customerUser.company || customerUser.company_name || ''
+          } : {}),
+          ...defaultValues
+        };
 
         // If a preselected product is passed or defaultValues has product_id
         if (defaultValues.preselectedProduct) {
@@ -59,6 +70,7 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
           initialData.sku = defaultValues.preselectedProduct.sku;
           initialData.benchmark_rate = defaultValues.preselectedProduct.base_price;
           initialData.unit = getProductUnit(defaultValues.preselectedProduct);
+          setShowAdvancedSpecs(true);
         } else if (defaultValues.product_id && productsData.length > 0) {
           const match = productsData.find(p => p.id === defaultValues.product_id || p.sku === defaultValues.product_id);
           if (match) {
@@ -67,6 +79,7 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
             initialData.sku = match.sku;
             initialData.benchmark_rate = match.base_price;
             initialData.unit = getProductUnit(match);
+            setShowAdvancedSpecs(true);
           }
         }
 
@@ -106,7 +119,7 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
       setLoading(false);
       setErrorMessage('No Form Name provided.');
     }
-  }, [formName, defaultValues]);
+  }, [formName, defaultValues, customerUser]);
 
   // Current selected product helper
   const selectedProduct = products.find(p => p.id === formData.product_id || p.sku === formData.sku) || defaultValues.preselectedProduct || null;
@@ -270,24 +283,37 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
         if (r.size && !isNaN(num) && num > 0) activeMatrix[r.size] = num;
       });
 
+      const resolvedName = (formData.name || customerUser?.name || '').trim();
+      const resolvedPhone = (formData.phone || customerUser?.phone || customerUser?.mobile || '').trim();
+      const resolvedEmail = (formData.email || customerUser?.email || '').trim();
+      const resolvedCompany = (formData.company || customerUser?.company || customerUser?.company_name || '').trim();
+
       const payloadToSubmit = {
         ...formData,
+        name: resolvedName,
+        phone: resolvedPhone,
+        email: resolvedEmail,
+        company: resolvedCompany,
         destination: formData.destination || formData.city || null,
         city: formData.city || formData.destination || null,
-        product_id: formData.product_id || selectedProduct?.id || null,
-        product_name: formData.product_name || selectedProduct?.name || null,
-        sku: formData.sku || selectedProduct?.sku || null,
-        unit: currentUnit,
-        quantity: (!isNaN(parseFloat(formData.quantity)) && parseFloat(formData.quantity) > 0) ? parseFloat(formData.quantity) : 1,
-        expected_value: computedTotal > 0 ? computedTotal : (Number(formData.expected_value) || null),
-        section_matrix: Object.keys(activeMatrix).length > 0 ? activeMatrix : null,
-        attachments: attachedFiles.map(f => ({
-          file_name: f.name,
-          file_size: f.size,
-          mime_type: f.type,
-          data_url: f.dataUrl,
-          is_section_matrix: true
-        }))
+        ...(isContactForm ? {
+          inquiry: formData.notes || formData.inquiry || 'General website inquiry'
+        } : {
+          product_id: formData.product_id || selectedProduct?.id || null,
+          product_name: formData.product_name || selectedProduct?.name || null,
+          sku: formData.sku || selectedProduct?.sku || null,
+          unit: currentUnit,
+          quantity: (!isNaN(parseFloat(formData.quantity)) && parseFloat(formData.quantity) > 0) ? parseFloat(formData.quantity) : 1,
+          expected_value: computedTotal > 0 ? computedTotal : (Number(formData.expected_value) || null),
+          section_matrix: Object.keys(activeMatrix).length > 0 ? activeMatrix : null,
+          attachments: attachedFiles.map(f => ({
+            file_name: f.name,
+            file_size: f.size,
+            mime_type: f.type,
+            data_url: f.dataUrl,
+            is_section_matrix: true
+          }))
+        })
       };
 
       await submitDynamicFormByName(formName, payloadToSubmit);
@@ -392,298 +418,26 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
 
           {customerUser && (
             <div className="bg-brand-steel/5 border border-brand-steel/20 rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-full bg-brand-steel/10 flex items-center justify-center text-brand-steel font-bold text-base border border-brand-steel/20">
-                {customerUser.name?.charAt(0).toUpperCase() || 'U'}
+              <div className="w-11 h-11 rounded-full bg-brand-steel/10 flex items-center justify-center text-brand-steel font-bold text-base border border-brand-steel/20 shrink-0">
+                {customerUser?.name?.charAt(0)?.toUpperCase() || 'U'}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Submitting On Behalf Of</p>
-                <p className="text-base font-bold text-slate-900">{customerUser.name}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{customerUser.email} {customerUser.company ? `• ${customerUser.company}` : ''}</p>
+                <p className="text-base font-bold text-slate-900 truncate">{customerUser?.name || 'Portal Customer'}</p>
+                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                  {[customerUser?.phone || customerUser?.mobile, customerUser?.email, customerUser?.company].filter(Boolean).join(' • ')}
+                </p>
               </div>
             </div>
           )}
 
-          {/* Product & Steel Grade Selection */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-3">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-                <Package className="w-4 h-4 text-brand-steel" /> Steel Product / Specification *
-              </label>
-              {currentBasePrice > 0 && (
-                <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  Benchmark: ₹{currentBasePrice.toLocaleString('en-IN')}/{currentUnit}
-                </span>
-              )}
-            </div>
-
-            <select
-              value={formData.product_id || selectedProduct?.id || ''}
-              onChange={(e) => handleProductChange(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium text-sm focus:outline-none focus:border-brand-steel transition-colors"
-            >
-              <option value="">General Steel RFQ / Custom Specification</option>
-              {products.map((p) => {
-                const pU = getProductUnit(p);
-                return (
-                  <option key={p.id} value={p.id}>
-                    {p.name} {p.base_price ? `— ₹${Number(p.base_price).toLocaleString('en-IN')}/${pU}` : ''}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          {/* Quantity / Tonnage Input with Dynamic Unit Quick Chips */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-                <Calculator className="w-4 h-4 text-brand-steel" /> Required Quantity ({currentUnit.toUpperCase()}) *
-              </label>
-              <span className="text-xs text-slate-500 font-medium">Bulk dispatch in {currentUnit}</span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <input
-                type="number"
-                min="0.001"
-                step="any"
-                required
-                placeholder={`e.g. ${isKg ? '100' : '50'}`}
-                value={formData.quantity || ''}
-                onChange={(e) => handleQuantityChange(e.target.value)}
-                className="w-full sm:w-48 px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-black text-base focus:outline-none focus:border-brand-steel transition-colors"
-              />
-
-              {/* Dynamic Quick Preset Buttons */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {presetChips.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => handleQuantityChange(t)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
-                      Number(formData.quantity) === t
-                        ? 'bg-brand-steel text-white border-brand-steel shadow-sm'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {t} {currentUnit}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Live Calculation Banner with 18% GST Breakdown */}
-            {computedTotal > 0 && (
-              <div className="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 font-bold text-emerald-800">
-                    <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Estimated Base Subtotal ({currentQuantity} {currentUnit} @ ₹{currentBasePrice.toLocaleString('en-IN')}/{currentUnit}):</span>
-                  </div>
-                  <span className="font-bold text-slate-800">
-                    ₹{computedTotal.toLocaleString('en-IN')}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold pt-1 border-t border-emerald-500/20">
-                  <span>+ Applicable GST @ 18% (HSN 7214):</span>
-                  <span className="font-mono">₹{Math.round(computedTotal * 0.18).toLocaleString('en-IN')}</span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs pt-1.5 border-t border-emerald-500/30">
-                  <span className="font-black text-slate-900 uppercase tracking-wider">Total Valuation (incl. 18% GST):</span>
-                  <span className="text-base font-black text-emerald-700 font-mono">
-                    ₹{Math.round(computedTotal * 1.18).toLocaleString('en-IN')}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Section Matrix & Size Breakdown Builder (Interactive Accordion) */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-                  <Table className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                    Detailed Section / Size Breakdown (Section Matrix)
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Specify exact gauge/diameter quantities (e.g. 8mm, 10mm, 12mm) or structural profiles
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSectionMatrix(!showSectionMatrix)}
-                className="flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition-all border border-indigo-200"
-              >
-                <span>{showSectionMatrix ? 'Collapse Matrix' : '📐 Open Matrix'}</span>
-                {showSectionMatrix ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-
-            {showSectionMatrix && (
-              <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-4">
-                {/* Standard TMT / Rebar Gauges */}
-                <div>
-                  <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">
-                    Standard Diameter / Gauges ({currentUnit}):
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
-                    {DEFAULT_TMT_GAUGES.map((gauge) => (
-                      <div key={gauge} className="bg-white p-2 rounded-xl border border-slate-200 shadow-xs">
-                        <label className="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">
-                          {gauge}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          placeholder="0"
-                          value={sectionMatrix[gauge] || ''}
-                          onChange={(e) => handleGaugeChange(gauge, e.target.value)}
-                          className="w-full text-xs font-bold text-slate-900 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 text-center"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Custom Section / Profile Rows */}
-                {customSectionRows.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                      Additional Custom Sections / Specs:
-                    </div>
-                    {customSectionRows.map((row) => (
-                      <div key={row.id} className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
-                        <input
-                          type="text"
-                          placeholder="e.g. ISMB 150 / ISA 50x50x6 / 36mm"
-                          value={row.size}
-                          onChange={(e) => handleCustomRowChange(row.id, 'size', e.target.value)}
-                          className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
-                        />
-                        <div className="w-32 flex items-center gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="Qty"
-                            value={row.quantity}
-                            onChange={(e) => handleCustomRowChange(row.id, 'quantity', e.target.value)}
-                            className="w-full text-xs font-bold text-slate-900 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 text-center"
-                          />
-                          <span className="text-[10px] font-bold text-slate-400">{currentUnit}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCustomRow(row.id)}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-1">
-                  <button
-                    type="button"
-                    onClick={handleAddCustomRow}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Custom Section Row
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* BOQ / Drawing / Schedule File Attachment Dropzone */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-                <Paperclip className="w-4 h-4 text-brand-steel" /> Attach BOQ / Section Schedule / Drawings (Optional)
-              </label>
-            </div>
-
-            <label className="relative flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-brand-steel rounded-2xl bg-white cursor-pointer transition-all hover:bg-slate-50/50 group">
-              <Upload className="w-8 h-8 text-slate-400 group-hover:text-brand-steel transition-colors mb-2" />
-              <p className="text-xs font-bold text-slate-700 group-hover:text-brand-steel">
-                Click to upload or drag & drop Section Matrix / BOQ file
-              </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Supports Excel (.xlsx, .xls), PDF (.pdf), Word (.docx), CSV, or Image drawings (Up to 15MB)
-              </p>
-              <input
-                type="file"
-                multiple
-                accept=".xlsx,.xls,.pdf,.csv,.doc,.docx,.png,.jpg,.jpeg,.dwg"
-                onChange={handleFileSelect}
-                className="hidden"
-              />
-            </label>
-
-            {fileError && (
-              <p className="text-xs text-red-600 font-semibold mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> {fileError}
-              </p>
-            )}
-
-            {/* Attached Files List */}
-            {attachedFiles.length > 0 && (
-              <div className="mt-3 space-y-2">
-                <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  Attached Documents ({attachedFiles.length}):
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {attachedFiles.map((file) => {
-                    const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls') || file.name.endsWith('.csv');
-                    return (
-                      <div
-                        key={file.id}
-                        className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs text-xs"
-                      >
-                        {isExcel ? (
-                          <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
-                        ) : (
-                          <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                        )}
-                        <span className="font-semibold text-slate-800 truncate max-w-[200px]">
-                          {file.name}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono">
-                          ({(file.size / 1024).toFixed(1)} KB)
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFile(file.id)}
-                          className="p-1 hover:bg-slate-100 rounded-md text-slate-400 hover:text-red-600 transition-colors"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Contact Details Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {!customerUser && (
+          {/* Primary Contact Details First — Fast 2-Field Conversion Flow */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {!customerUser ? (
               <>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Commercial Contact Name *
+                    Your Name *
                   </label>
                   <input
                     type="text"
@@ -691,10 +445,59 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
                     placeholder="e.g. Amit Sharma"
                     value={formData.name || ''}
                     onChange={(e) => handleInputChange('name', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
                   />
                 </div>
 
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                    Phone / WhatsApp Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="e.g. +91 98260 XXXXX"
+                    value={formData.phone || ''}
+                    onChange={(e) => handleInputChange('phone', e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
+                  />
+                </div>
+              </>
+            ) : !(customerUser?.phone || customerUser?.mobile) && (
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                  Phone / WhatsApp Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="e.g. +91 98260 XXXXX"
+                  value={formData.phone || ''}
+                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
+                />
+              </div>
+            )}
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider flex items-center justify-between">
+                <span>📍 Delivery City / Project Site (Optional)</span>
+                <span className="text-[10px] text-slate-400 font-normal normal-case">For accurate F.O.R. freight quote</span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Indore, Ujjain, Bhopal, Jaipur, Kota, Pithampur..."
+                value={formData.destination || formData.city || ''}
+                onChange={(e) => {
+                  handleInputChange('destination', e.target.value);
+                  handleInputChange('city', e.target.value);
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
+              />
+            </div>
+
+            {!customerUser && (
+              <>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
                     Company / Firm (Optional)
@@ -720,47 +523,19 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
                     className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
                   />
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="e.g. +91 94259 22225"
-                    value={formData.phone || ''}
-                    onChange={(e) => handleInputChange('phone', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
-                  />
-                </div>
               </>
             )}
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider flex items-center justify-between">
-                <span>📍 Delivery Destination / Project Site (City & State)</span>
-                <span className="text-[10px] text-slate-400 font-normal normal-case">Helps calculate accurate F.O.R. freight</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Jaipur / Kota (Rajasthan), Indore (MP), Raipur, or Project Site Location..."
-                value={formData.destination || formData.city || ''}
-                onChange={(e) => {
-                  handleInputChange('destination', e.target.value);
-                  handleInputChange('city', e.target.value);
-                }}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                Project Site Details & Delivery Notes (Optional)
+                {isContactForm ? 'Your Message / Inquiry *' : 'Requirement / Notes (Optional)'}
               </label>
               <textarea
-                rows={3}
-                placeholder="Specify unloading site details, required billing terms, or preferred mill brand..."
+                rows={isContactForm ? 4 : 2}
+                required={isContactForm}
+                placeholder={isContactForm
+                  ? 'Tell us what steel products, grades, or tonnage you need — our sales desk will call you right back.'
+                  : 'e.g. 25 MT Skysail Fe-550D (10mm, 12mm, 16mm) for site delivery next week...'}
                 value={formData.notes || ''}
                 onChange={(e) => handleInputChange('notes', e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors resize-none"
@@ -768,12 +543,313 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
             </div>
           </div>
 
+          {/* Optional Detailed Steel Product, Quantity, Section Matrix & BOQ Builder (RFQ only) */}
+          {!isContactForm && (
+            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/70">
+              <button
+                type="button"
+                onClick={() => setShowAdvancedSpecs(!showAdvancedSpecs)}
+                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Package className="w-4 h-4 text-brand-steel shrink-0" />
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-800 block">
+                      {selectedProduct ? `Selected: ${selectedProduct.name} (${formData.quantity || 50} ${currentUnit})` : 'Add Specific Product, Tonnage, Section Matrix or BOQ (Optional)'}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Skip this for a quick rate callback, or expand for instant GST estimate &amp; BOQ upload
+                    </span>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-steel shrink-0 ml-2">
+                  {showAdvancedSpecs ? 'Hide' : 'Customize'}
+                  {showAdvancedSpecs ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </span>
+              </button>
+
+              {showAdvancedSpecs && (
+                <div className="p-5 pt-2 space-y-5 border-t border-slate-200/80">
+                  {/* Product & Steel Grade Selection */}
+                  <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2.5">
+                      <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
+                        <Package className="w-4 h-4 text-brand-steel" /> Steel Product / Specification
+                      </label>
+                      {currentBasePrice > 0 && (
+                        <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                          Benchmark: ₹{currentBasePrice.toLocaleString('en-IN')}/{currentUnit}
+                        </span>
+                      )}
+                    </div>
+
+                    <select
+                      value={formData.product_id || selectedProduct?.id || ''}
+                      onChange={(e) => handleProductChange(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-medium text-sm focus:outline-none focus:border-brand-steel transition-colors"
+                    >
+                      <option value="">General Steel RFQ / Custom Specification</option>
+                      {(products || []).map((p) => {
+                        const pU = getProductUnit(p);
+                        return (
+                          <option key={p.id} value={p.id}>
+                            {p.name} {p.base_price ? `— ₹${Number(p.base_price).toLocaleString('en-IN')}/${pU}` : ''}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  {/* Quantity / Tonnage Input with Dynamic Unit Quick Chips */}
+                  <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
+                        <Calculator className="w-4 h-4 text-brand-steel" /> Estimated Quantity ({currentUnit.toUpperCase()})
+                      </label>
+                      <span className="text-xs text-slate-500 font-medium">Bulk dispatch in {currentUnit}</span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                      <input
+                        type="number"
+                        min="0.001"
+                        step="any"
+                        placeholder={`e.g. ${isKg ? '100' : '50'}`}
+                        value={formData.quantity || ''}
+                        onChange={(e) => handleQuantityChange(e.target.value)}
+                        className="w-full sm:w-48 px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-black text-base focus:outline-none focus:border-brand-steel transition-colors"
+                      />
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {presetChips.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => handleQuantityChange(t)}
+                            className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+                              Number(formData.quantity) === t
+                                ? 'bg-brand-steel text-white border-brand-steel shadow-sm'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {t} {currentUnit}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {computedTotal > 0 && (
+                      <div className="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-2 font-bold text-emerald-800">
+                            <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span>Estimated Base Subtotal ({currentQuantity} {currentUnit} @ ₹{currentBasePrice.toLocaleString('en-IN')}/{currentUnit}):</span>
+                          </div>
+                          <span className="font-bold text-slate-800">
+                            ₹{computedTotal.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold pt-1 border-t border-emerald-500/20">
+                          <span>+ Applicable GST @ 18% (HSN 7214):</span>
+                          <span className="font-mono">₹{Math.round(computedTotal * 0.18).toLocaleString('en-IN')}</span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs pt-1.5 border-t border-emerald-500/30">
+                          <span className="font-black text-slate-900 uppercase tracking-wider">Total Valuation (incl. 18% GST):</span>
+                          <span className="text-base font-black text-emerald-700 font-mono">
+                            ₹{Math.round(computedTotal * 1.18).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Section Matrix & Size Breakdown Builder */}
+                  <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                          <Table className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                            Detailed Section / Size Breakdown (Section Matrix)
+                          </h4>
+                          <p className="text-[11px] text-slate-500">
+                            Specify exact gauge/diameter quantities (8mm–32mm) or structural profiles
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowSectionMatrix(!showSectionMatrix)}
+                        className="flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition-all border border-indigo-200"
+                      >
+                        <span>{showSectionMatrix ? 'Collapse' : 'Open Matrix'}</span>
+                        {showSectionMatrix ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+
+                    {showSectionMatrix && (
+                      <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-4">
+                        <div>
+                          <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">
+                            Standard Diameter / Gauges ({currentUnit}):
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
+                            {DEFAULT_TMT_GAUGES.map((gauge) => (
+                              <div key={gauge} className="bg-white p-2 rounded-xl border border-slate-200 shadow-xs">
+                                <label className="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">
+                                  {gauge}
+                                </label>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  placeholder="0"
+                                  value={sectionMatrix[gauge] || ''}
+                                  onChange={(e) => handleGaugeChange(gauge, e.target.value)}
+                                  className="w-full text-xs font-bold text-slate-900 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 text-center"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {customSectionRows.length > 0 && (
+                          <div className="space-y-2 pt-2">
+                            <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                              Additional Custom Sections / Specs:
+                            </div>
+                            {customSectionRows.map((row) => (
+                              <div key={row.id} className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
+                                <input
+                                  type="text"
+                                  placeholder="e.g. ISMB 150 / ISA 50x50x6 / 36mm"
+                                  value={row.size}
+                                  onChange={(e) => handleCustomRowChange(row.id, 'size', e.target.value)}
+                                  className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500"
+                                />
+                                <div className="w-32 flex items-center gap-1">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    placeholder="Qty"
+                                    value={row.quantity}
+                                    onChange={(e) => handleCustomRowChange(row.id, 'quantity', e.target.value)}
+                                    className="w-full text-xs font-bold text-slate-900 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 text-center"
+                                  />
+                                  <span className="text-[10px] font-bold text-slate-400">{currentUnit}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveCustomRow(row.id)}
+                                  className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            onClick={handleAddCustomRow}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Add Custom Section Row
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* BOQ / Drawing / Schedule File Attachment Dropzone */}
+                  <div className="bg-white border border-slate-200/80 rounded-2xl p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
+                        <Paperclip className="w-4 h-4 text-brand-steel" /> Attach BOQ / Section Schedule / Drawings (Optional)
+                      </label>
+                    </div>
+
+                    <label className="relative flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 hover:border-brand-steel rounded-2xl bg-slate-50/50 cursor-pointer transition-all hover:bg-slate-50 group">
+                      <Upload className="w-7 h-7 text-slate-400 group-hover:text-brand-steel transition-colors mb-1.5" />
+                      <p className="text-xs font-bold text-slate-700 group-hover:text-brand-steel">
+                        Click to upload or drag &amp; drop Section Matrix / BOQ file
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Excel (.xlsx, .xls), PDF, Word, CSV, or Images (Up to 15MB)
+                      </p>
+                      <input
+                        type="file"
+                        multiple
+                        accept=".xlsx,.xls,.pdf,.csv,.doc,.docx,.png,.jpg,.jpeg,.dwg"
+                        onChange={handleFileSelect}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {fileError && (
+                      <p className="text-xs text-red-600 font-semibold mt-2 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" /> {fileError}
+                      </p>
+                    )}
+
+                    {attachedFiles.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                          Attached Documents ({attachedFiles.length}):
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {attachedFiles.map((file) => {
+                            const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls') || file.name.endsWith('.csv');
+                            return (
+                              <div
+                                key={file.id}
+                                className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs text-xs"
+                              >
+                                {isExcel ? (
+                                  <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+                                ) : (
+                                  <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                                )}
+                                <span className="font-semibold text-slate-800 truncate max-w-[200px]">
+                                  {file.name}
+                                </span>
+                                <span className="text-[10px] text-slate-400 font-mono">
+                                  ({(file.size / 1024).toFixed(1)} KB)
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveFile(file.id)}
+                                  className="p-1 hover:bg-slate-100 rounded-md text-slate-400 hover:text-red-600 transition-colors"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={submitting}
             className="w-full py-4 rounded-2xl bg-gradient-primary hover:opacity-95 text-slate-900 font-black text-sm sm:text-base shadow-xl shadow-brand-steel/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
-            {submitting ? 'Submitting Commercial RFQ...' : 'Submit Commercial Steel RFQ'} <Send className="w-4 h-4" />
+            {submitting
+              ? (isContactForm ? 'Sending Message...' : 'Submitting Commercial RFQ...')
+              : (isContactForm ? 'Send Inquiry & Request Callback' : 'Get Instant Steel Quote')} <Send className="w-4 h-4" />
           </button>
         </form>
       )}

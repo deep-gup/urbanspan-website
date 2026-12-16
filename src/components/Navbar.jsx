@@ -92,7 +92,7 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
                     >
                       <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
                       <Link
-                        to="/analysis?tab=rates"
+                        to="/analysis"
                         onClick={() => setAnalysisOpen(false)}
                         className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group"
                       >
@@ -109,7 +109,7 @@ export default function Navbar({ activeTab, setActiveTab, onOpenConfig, customer
                       </Link>
 
                       <Link
-                        to="/analysis?tab=news"
+                        to="/news"
                         onClick={() => setAnalysisOpen(false)}
                         className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group"
                       >
