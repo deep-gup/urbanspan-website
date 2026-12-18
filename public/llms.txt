@@ -24,6 +24,7 @@
 
 ## Live Market Intelligence & Rates
 - [Live Steel Mandi Rates & Candlestick Charts](https://urbanspaninfra.co.in/analysis): Real-time Indian spot benchmarks (₹/MT) for Ingot, Billet, Fe-550D TMT Rebars, Melting Scrap, Coking Coal, and Structural Steel across Raipur, Mandi Gobindgarh, Durgapur, Jalna, and Indore.
+- [Mandi Gobindgarh Ingot Rate Today](https://urbanspaninfra.co.in/mandi-gobindgarh-ingot-rate-today): Dedicated daily tracker for Mandi Gobindgarh MS Ingot, MS Billet, and Fe-550D TMT spot rates with Raipur & Indore parity comparisons.
 - [Steel Industry News & Market Briefings](https://urbanspaninfra.co.in/news): Daily morning global cues, regional infra & policy deep dives, and Central India closing market wraps.
 
 ## Madhya Pradesh Regional Distribution Hubs

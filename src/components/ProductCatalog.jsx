@@ -123,12 +123,23 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
     ]
   };
 
+  const tmtPrices = (products || [])
+    .filter(p => /tmt/i.test(`${p?.name || ''} ${p?.sku || ''}`) && Number(p?.base_price) > 1000)
+    .map(p => Number(p.base_price));
+  const minTmtPrice = tmtPrices.length > 0 ? Math.min(...tmtPrices) : 46200;
+  const skysailProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-SKY');
+  const bhumijaProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-BHUMIJA');
+  const jindalProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-JINDAL');
+
+  const catalogTitle = `Skysail, Bhumija, Jindal Panther & GK TMT Price Today (From ₹${minTmtPrice.toLocaleString('en-IN')}/MT) | Indore Steel Catalog`;
+  const catalogDesc = `Check today's wholesale TMT bar & steel prices in Indore & MP: ${skysailProd?.base_price ? `Skysail Fe-550D ₹${Number(skysailProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}${bhumijaProd?.base_price ? `Bhumija TMT ₹${Number(bhumijaProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}${jindalProd?.base_price ? `Jindal Panther ₹${Number(jindalProd.base_price).toLocaleString('en-IN')}/MT. ` : ''}BIS IS 1786 certified stock with 24–48h dispatch.`;
+
   return (
     <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <SEO 
-        title="Primary Steel Products & Fe-550D TMT Rebars | Benchmark Rates"
-        description="Explore Urbanspan's primary steel catalog. BIS-certified Fe-550D TMT Rebars, Structural Beams, Channels, Billets & Pipes with transparent ex-mill benchmark rates in Central India."
-        keywords="steel distributor Indore, TMT Rebars Madhya Pradesh, Fe-550D TMT bars wholesale, structural steel suppliers, ISMB beams, ISMC channels"
+        title={catalogTitle}
+        description={catalogDesc}
+        keywords="skysail tmt price today, skysail steel indore, bhumija tmt rate, jindal panther tmt indore, gk tmt price mp, steel distributor Indore, Fe-550D TMT bars wholesale"
         url="https://urbanspaninfra.co.in/products"
         structuredData={catalogSchema}
       />

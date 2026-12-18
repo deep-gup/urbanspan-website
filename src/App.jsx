@@ -27,6 +27,7 @@ const ContactUs = React.lazy(() => import('./components/ContactUs'));
 const CustomerPortal = React.lazy(() => import('./components/CustomerPortal'));
 const NewsArticlePage = React.lazy(() => import('./components/NewsArticlePage'));
 const MandiRatesPage = React.lazy(() => import('./components/rates/MandiRatesPage'));
+const MandiGobindgarhRatePage = React.lazy(() => import('./components/rates/MandiGobindgarhRatePage'));
 const AnalysisHub = React.lazy(() => import('./components/analysis/AnalysisHub'));
 const LocationHubPage = React.lazy(() => import('./components/locations/LocationHubPage'));
 const LocationsDirectory = React.lazy(() => import('./components/locations/LocationsDirectory'));
@@ -350,6 +351,10 @@ export default function App() {
 
           <Route path="/market-rates" element={
             <AnalysisHub defaultTab="rates" />
+          } />
+
+          <Route path="/mandi-gobindgarh-ingot-rate-today" element={
+            <MandiGobindgarhRatePage />
           } />
 
           <Route path="/cart" element={

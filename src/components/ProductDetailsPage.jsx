@@ -53,7 +53,7 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
   };
 
   const getPublicShareUrl = () => {
-    const sku = product?.sku || skuParam || '';
+    const sku = product?.sku || id || '';
     return `https://urbanspaninfra.co.in/products/${encodeURIComponent(sku)}`;
   };
 
@@ -300,15 +300,24 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
   };
 
   const isSkysail = product?.sku === 'TMT-SKY' || product?.name?.toLowerCase().includes('skysail');
+  const priceNum = Number(product?.base_price) || 0;
+  const prodUnit = getProductUnit(product) || 'MT';
+  const priceTag = priceNum > 0 ? ` (₹${priceNum.toLocaleString('en-IN')}/${prodUnit})` : '';
+  const seoTitle = isSkysail
+    ? `SKYSAIL TMT Price Today${priceTag} — Fe-550D Steel Distributor Indore & MP`
+    : `${product?.name || 'Steel Product'} Price Today${priceTag} — Wholesale Indore & MP Stock`;
+  const seoDescription = priceNum > 0
+    ? `Buy ${product?.name} at ₹${priceNum.toLocaleString('en-IN')}/${prodUnit} (+18% GST) from Urbanspan Infrastructure, Indore. BIS-certified stock, NABL MTC, 24–48h dispatch across MP & Central India.`
+    : (product?.description ? product.description.substring(0, 160) : `Procure ${product?.name} in bulk. Certified primary steel distribution with transparent benchmark rates in Central India.`);
   const seoKeywords = isSkysail
-    ? "SAIL TMT alternative, SAIL vs SKYSAIL, SAIL steel price today, Fe-550D rebars, SKYSAIL TMT price, primary steel alternative, IS 1786 rebars"
-    : undefined;
+    ? "skysail steel, skysail tmt, skysail tmt price today, SAIL TMT alternative, SAIL vs SKYSAIL, Fe-550D rebars indore, IS 1786 rebars"
+    : `${product?.name || 'steel'} price today, ${product?.name || 'steel'} indore distributor, wholesale TMT bar rate MP`;
 
   return (
     <div className="py-12 md:py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <SEO 
-        title={isSkysail ? "SKYSAIL TMT (Fe-550D) - Approved SAIL Alternative & Pricing" : `${product.name} - Technical Specs & Wholesale Pricing`}
-        description={product.description ? product.description.substring(0, 160) : `Procure ${product.name} in bulk. Certified primary steel distribution with transparent benchmark rates in Central India.`}
+        title={seoTitle}
+        description={seoDescription}
         image={currentImage}
         url={getPublicShareUrl()}
         type="product"

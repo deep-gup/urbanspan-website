@@ -147,9 +147,9 @@ export default function SailAlternativeComparison() {
   return (
     <div className="pt-24 pb-20 bg-slate-50 min-h-screen selection:bg-brand-steel selection:text-white">
       <SEO 
-        title="SAIL TMT Alternative: Compare SKYSAIL Fe-550D Pricing, Specs & Stock"
-        description="Searching for SAIL TMT? Compare SKYSAIL Fe-550D: BIS IS 1786:2008 certified, identical yield strength, 24-48h dispatch, and save up to ₹7,700/MT on bulk project steel in Central India."
-        keywords="SAIL TMT alternative, SAIL vs SKYSAIL TMT, SAIL steel price today, SAIL 12mm rod price, Fe 550D TMT bars wholesale, compare TMT bar prices, steel distributor Indore Raipur"
+        title="Skysail TMT Price Today (₹46,300/MT) vs SAIL TMT — Fe-550D Specs & Indore Stock"
+        description="Check Skysail Fe-550D TMT price today (₹46,300/MT ex-yard) vs SAIL TMT. BIS IS 1786:2008 certified, batch NABL MTC, 24–48h dispatch from Indore, and save up to ₹7,700/MT."
+        keywords="skysail steel, skysail tmt, skysail tmt price today, SAIL TMT alternative, SAIL vs SKYSAIL TMT, SAIL steel price today, Fe 550D TMT bars wholesale, steel distributor Indore Raipur"
         url="https://urbanspaninfra.co.in/compare/sail-tmt-alternative-skysail"
         image="https://storage.googleapis.com/distro-media-uploads-636146987319/products/1788169820473-a804e8d5-image_60457e2b.jpg.jpeg"
         structuredData={pageSchema}
