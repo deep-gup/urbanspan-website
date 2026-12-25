@@ -149,68 +149,244 @@ export default function NewsArticlePage() {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const renderInlineMarkdown = (text, keyPrefix = 'inl') => {
+    if (!text) return null;
+    const str = String(text);
+    const tokenRegex = /(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`|\*(?!\s)([^*]+?)(?<!\s)\*)/g;
+    const nodes = [];
+    let lastIndex = 0;
+    let match;
+    let idx = 0;
+
+    while ((match = tokenRegex.exec(str)) !== null) {
+      if (match.index > lastIndex) {
+        nodes.push(str.slice(lastIndex, match.index));
+      }
+
+      if (match[2] && match[3]) {
+        // [label](https://url)
+        nodes.push(
+          <a
+            key={`${keyPrefix}-a-${idx++}`}
+            href={match[3]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-brand-steel font-semibold underline decoration-brand-steel/40 underline-offset-2 hover:text-brand-navy transition-colors"
+          >
+            {match[2]}
+          </a>
+        );
+      } else if (match[4]) {
+        // ***bold italic***
+        nodes.push(
+          <strong key={`${keyPrefix}-bi-${idx++}`} className="font-bold italic text-slate-900">
+            {match[4]}
+          </strong>
+        );
+      } else if (match[5] || match[6]) {
+        // **bold** or __bold__
+        nodes.push(
+          <strong key={`${keyPrefix}-b-${idx++}`} className="font-bold text-slate-900">
+            {match[5] || match[6]}
+          </strong>
+        );
+      } else if (match[7]) {
+        // `code`
+        nodes.push(
+          <code key={`${keyPrefix}-c-${idx++}`} className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[0.9em]">
+            {match[7]}
+          </code>
+        );
+      } else if (match[8]) {
+        // *italic*
+        nodes.push(
+          <em key={`${keyPrefix}-i-${idx++}`} className="italic text-slate-800">
+            {match[8]}
+          </em>
+        );
+      }
+
+      lastIndex = tokenRegex.lastIndex;
+    }
+
+    if (lastIndex < str.length) {
+      nodes.push(str.slice(lastIndex));
+    }
+
+    return nodes.length > 0 ? nodes : str;
+  };
+
   const renderContent = (content) => {
     if (!content) return null;
-    const lines = content.split('\n');
+    const lines = String(content).replace(/\r\n/g, '\n').split('\n');
     const elements = [];
+    let i = 0;
 
-    lines.forEach((line, index) => {
-      const trimmed = line.trim();
+    while (i < lines.length) {
+      const trimmed = lines[i].trim();
+
       if (!trimmed) {
-        elements.push(<div key={index} className="h-3" />);
-        return;
+        i++;
+        continue;
       }
 
-      // Headings
-      if (trimmed.startsWith('### ')) {
-        elements.push(
-          <h3 key={index} className="text-xl sm:text-2xl font-black text-brand-navy mt-6 mb-3 border-l-4 border-brand-steel pl-3">
-            {trimmed.slice(4)}
-          </h3>
-        );
-        return;
-      }
-      if (trimmed.startsWith('## ')) {
-        elements.push(
-          <h2 key={index} className="text-2xl sm:text-3xl font-black text-brand-navy mt-8 mb-4 border-b border-slate-200 pb-2">
-            {trimmed.slice(3)}
-          </h2>
-        );
-        return;
+      // Horizontal rules
+      if (/^([-*_])\1{2,}$/.test(trimmed)) {
+        elements.push(<hr key={`hr-${i}`} className="my-8 border-slate-200" />);
+        i++;
+        continue;
       }
 
-      // Bullet points
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('• ')) {
-        const itemText = trimmed.replace(/^[-*•]\s+/, '');
-        elements.push(
-          <li key={index} className="flex items-start gap-2.5 text-slate-700 text-base my-2 ml-2">
-            <span className="text-brand-steel font-bold mt-1">▸</span>
-            <span className="leading-relaxed">{itemText}</span>
-          </li>
-        );
-        return;
-      }
+      // Markdown tables (header row + separator row)
+      if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1].trim())) {
+        const parseTableRow = (rowStr) =>
+          rowStr.replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
 
-      // Numbered lists
-      if (/^\d+\.\s+/.test(trimmed)) {
-        const num = trimmed.match(/^(\d+)\.\s+/)[1];
-        const itemText = trimmed.replace(/^\d+\.\s+/, '');
+        const headers = parseTableRow(trimmed);
+        i += 2; // Skip header & separator
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().includes('|')) {
+          bodyRows.push(parseTableRow(lines[i].trim()));
+          i++;
+        }
+
         elements.push(
-          <div key={index} className="flex items-start gap-2 text-slate-700 text-base my-2 ml-2">
-            <span className="font-bold text-brand-steel min-w-[20px]">{num}.</span>
-            <span className="leading-relaxed">{itemText}</span>
+          <div key={`tbl-${i}`} className="overflow-x-auto my-6 rounded-2xl border border-slate-200 shadow-2xs">
+            <table className="w-full text-left border-collapse text-sm sm:text-base">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  {headers.map((h, hIdx) => (
+                    <th key={hIdx} className="py-3 px-4 font-extrabold text-brand-navy whitespace-nowrap">
+                      {renderInlineMarkdown(h, `th-${i}-${hIdx}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {bodyRows.map((row, rIdx) => (
+                  <tr key={rIdx} className="hover:bg-slate-50/60">
+                    {row.map((cell, cIdx) => (
+                      <td key={cIdx} className="py-3 px-4 text-slate-700 align-top">
+                        {renderInlineMarkdown(cell, `td-${i}-${rIdx}-${cIdx}`)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         );
-        return;
+        continue;
       }
 
-      // Paragraphs
+      // Headings (####, ###, ##, #)
+      if (/^#{1,4}\s+/.test(trimmed)) {
+        const hashMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        const level = hashMatch[1].length;
+        const headingText = hashMatch[2].replace(/^\*\*(.+)\*\*$/, '$1').trim();
+        if (level <= 2) {
+          elements.push(
+            <h2 key={`h2-${i}`} className="font-heading text-2xl sm:text-3xl font-black text-brand-navy mt-9 mb-4 border-b border-slate-200 pb-2.5 leading-snug">
+              {renderInlineMarkdown(headingText, `h2-${i}`)}
+            </h2>
+          );
+        } else if (level === 3) {
+          elements.push(
+            <h3 key={`h3-${i}`} className="font-heading text-xl sm:text-2xl font-extrabold text-brand-navy mt-8 mb-3 border-l-4 border-brand-steel pl-3.5 leading-snug">
+              {renderInlineMarkdown(headingText, `h3-${i}`)}
+            </h3>
+          );
+        } else {
+          elements.push(
+            <h4 key={`h4-${i}`} className="font-heading text-lg font-bold text-slate-900 mt-6 mb-2 leading-snug">
+              {renderInlineMarkdown(headingText, `h4-${i}`)}
+            </h4>
+          );
+        }
+        i++;
+        continue;
+      }
+
+      // Standalone bold subheading line (e.g., "**Key Details of SAIL's Gua Expansion**")
+      const standaloneBoldMatch = trimmed.match(/^\*\*([^*]{3,140})\*\*:?$/);
+      if (standaloneBoldMatch) {
+        elements.push(
+          <h3 key={`sh-${i}`} className="font-heading text-xl sm:text-2xl font-extrabold text-brand-navy mt-8 mb-3.5 border-l-4 border-brand-steel pl-3.5 leading-snug">
+            {standaloneBoldMatch[1].trim()}
+          </h3>
+        );
+        i++;
+        continue;
+      }
+
+      // Blockquotes
+      if (trimmed.startsWith('> ')) {
+        const quoteLines = [];
+        while (i < lines.length && lines[i].trim().startsWith('> ')) {
+          quoteLines.push(lines[i].trim().replace(/^>\s+/, ''));
+          i++;
+        }
+        elements.push(
+          <blockquote key={`bq-${i}`} className="my-6 pl-4 pr-4 py-3.5 border-l-4 border-brand-steel bg-slate-50 rounded-r-2xl text-slate-700 italic text-base sm:text-lg leading-relaxed space-y-2">
+            {quoteLines.map((ql, qIdx) => (
+              <p key={qIdx}>{renderInlineMarkdown(ql, `bq-${i}-${qIdx}`)}</p>
+            ))}
+          </blockquote>
+        );
+        continue;
+      }
+
+      // Grouped Bullet Lists (- , * , • )
+      if (/^[-*•]\s+/.test(trimmed)) {
+        const startIdx = i;
+        const listItems = [];
+        while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+          listItems.push(lines[i].trim().replace(/^[-*•]\s+/, ''));
+          i++;
+        }
+        elements.push(
+          <ul key={`ul-${startIdx}`} className="my-4 space-y-3 pl-1 sm:pl-2 list-none">
+            {listItems.map((itemText, liIdx) => (
+              <li key={liIdx} className="flex items-start gap-3 text-slate-700 text-base sm:text-[17px] leading-relaxed">
+                <span className="text-brand-steel font-black mt-1.5 text-xs shrink-0 select-none">▸</span>
+                <span className="flex-1">{renderInlineMarkdown(itemText, `ul-${startIdx}-${liIdx}`)}</span>
+              </li>
+            ))}
+          </ul>
+        );
+        continue;
+      }
+
+      // Grouped Numbered Lists (1. , 2. , ...)
+      if (/^\d+\.\s+/.test(trimmed)) {
+        const startIdx = i;
+        const listItems = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          const m = lines[i].trim().match(/^(\d+)\.\s+(.+)$/);
+          if (m) listItems.push({ num: m[1], text: m[2] });
+          i++;
+        }
+        elements.push(
+          <ol key={`ol-${startIdx}`} className="my-4 space-y-3 pl-1 sm:pl-2 list-none">
+            {listItems.map((item, liIdx) => (
+              <li key={liIdx} className="flex items-start gap-3 text-slate-700 text-base sm:text-[17px] leading-relaxed">
+                <span className="font-extrabold text-brand-steel min-w-[24px] shrink-0">{item.num}.</span>
+                <span className="flex-1">{renderInlineMarkdown(item.text, `ol-${startIdx}-${liIdx}`)}</span>
+              </li>
+            ))}
+          </ol>
+        );
+        continue;
+      }
+
+      // Standard Paragraph
       elements.push(
-        <p key={index} className="text-slate-700 text-base sm:text-lg leading-relaxed mb-4">
-          {trimmed}
+        <p key={`p-${i}`} className="text-slate-700 text-base sm:text-[17px] leading-8 mb-4">
+          {renderInlineMarkdown(trimmed, `p-${i}`)}
         </p>
       );
-    });
+      i++;
+    }
 
     return <div className="space-y-1">{elements}</div>;
   };
@@ -329,7 +505,7 @@ export default function NewsArticlePage() {
               {currentTitle}
             </h1>
             
-            <div className="prose prose-lg prose-slate prose-brand max-w-none text-slate-600 prose-p:leading-relaxed">
+            <div className="max-w-none text-slate-700">
               {renderContent(currentContent)}
             </div>
 
@@ -340,7 +516,7 @@ export default function NewsArticlePage() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Link
-                  to="/rates"
+                  to="/analysis"
                   className="flex items-center gap-2.5 p-3.5 rounded-xl bg-slate-50 hover:bg-brand-navy hover:text-white border border-slate-200 transition-colors group"
                 >
                   <TrendingUp className="w-4 h-4 text-brand-steel group-hover:text-emerald-300 shrink-0" />
