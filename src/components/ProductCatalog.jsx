@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { getProductUnit } from '../utils/productUtils';
 import SEO from './SEO';
+import QuickRateStrip from './QuickRateStrip';
 
 // Helper to strip raw markdown formatting and extract a clean excerpt for catalog cards
 function getCleanDescriptionExcerpt(text, maxLength = 140) {
@@ -288,7 +289,7 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
                             <span className="text-[11px] text-slate-500 font-semibold">/ {getProductUnit(product)}</span>
                           </div>
                           <span className="text-[10px] font-bold text-emerald-700 block mt-0.5">
-                            + 18% GST (Ex-mill)
+                            {product.is_rate_indicative ? 'Indicative Benchmark (+18% GST)' : '+ 18% GST (Ex-mill)'}
                           </span>
                         </>
                       ) : (
@@ -367,6 +368,13 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
           ))}
         </div>
       )}
+
+      {/* Inline 2-Field Rate Callback Strip below Catalog */}
+      <QuickRateStrip
+        contextLabel="Product Catalog"
+        heading="Need Bulk Tonnage Pricing or Custom Section Sizes?"
+        subheading="Drop your name, phone number, and delivery city — our sales engineers will call back within 15 minutes with today's locked mill rate."
+      />
 
       </div>
   );

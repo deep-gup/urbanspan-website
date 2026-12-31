@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import { useParams, Link } from 'react-router-dom';
 import { Clock, User, ArrowLeft, ArrowRight, Loader2, Factory, Languages, Share2, Check, TrendingUp, Package, MapPin } from 'lucide-react';
 import SEO from './SEO';
+import QuickRateStrip from './QuickRateStrip';
 import { EDITORIAL_NEWS } from '../data/editorialNews';
 import {
   NEWS_CSV_URL,
@@ -508,6 +509,13 @@ export default function NewsArticlePage() {
             <div className="max-w-none text-slate-700">
               {renderContent(currentContent)}
             </div>
+
+            {/* Inline 2-Field Rate Callback Strip */}
+            <QuickRateStrip
+              contextLabel={`News Article #${article?.ID || id || ''}: ${currentTitle}`}
+              heading="Check Today's Delivered TMT & Steel Rate in Your City"
+              subheading="Reading about today's market movement? Enter your name and phone number for a 15-minute callback with live Indore / Raipur mill rates & F.O.R. freight."
+            />
 
             {/* Contextual Internal SEO Links */}
             <div className="mt-10 pt-8 border-t border-slate-200">

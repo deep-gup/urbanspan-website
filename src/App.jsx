@@ -511,6 +511,8 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-400">
                   <Link to="/products" className="hover:text-white transition-colors">Products</Link>
                   <Link to="/compare/sail-tmt-alternative-skysail" className="text-brand-steel-light hover:text-white transition-colors font-extrabold">SAIL vs SKYSAIL</Link>
+                  <Link to="/analysis" className="hover:text-white transition-colors">Live Mandi Rates</Link>
+                  <Link to="/mandi-gobindgarh-ingot-rate-today" className="text-emerald-300 hover:text-white transition-colors font-bold">Mandi Gobindgarh Ingot</Link>
                   <Link to="/locations" className="text-brand-steel-light hover:text-white transition-colors font-bold">MP City Hubs</Link>
                   <Link to="/cart" className="hover:text-white transition-colors">Procurement Cart</Link>
                   <Link to="/news" className="hover:text-white transition-colors">Market Insights</Link>

@@ -351,6 +351,13 @@ export default function MandiRatesPage({ embedded = false }) {
                 Cross-mandi price differentials across key secondary & primary hubs in ₹ per metric ton.
               </p>
             </div>
+            <Link
+              to="/mandi-gobindgarh-ingot-rate-today"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-bold transition-all self-start sm:self-auto shrink-0"
+            >
+              <span>Mandi Gobindgarh Ingot Rate Today</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           <div className="overflow-x-auto">

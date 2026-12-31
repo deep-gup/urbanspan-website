@@ -221,15 +221,21 @@ export default function LiveChatWidget({ customerUser, onOpenAuthModal, isFullSc
   }
 
   return (
-    <div className="fixed bottom-24 lg:bottom-6 right-6 z-50">
+    <div className="fixed bottom-6 left-4 sm:left-6 z-50">
       {/* Floating Launcher Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-full bg-gradient-primary text-slate-900 flex items-center justify-center shadow-2xl shadow-brand-steel/30 hover:scale-110 transition-all duration-300 relative group"
+          aria-label="Urbanspan Sales Support Chat"
+          title="Urbanspan Sales Support Chat"
+          className="w-14 h-14 rounded-full bg-gradient-primary text-slate-900 flex items-center justify-center shadow-2xl shadow-brand-steel/30 hover:scale-110 active:scale-95 transition-all duration-300 relative group cursor-pointer"
         >
           <MessageSquare className="w-6 h-6 stroke-[2.5]" />
           <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-slate-950 animate-pulse"></span>
+          <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap shadow-lg">
+            Sales Support Chat
+          </span>
         </button>
       )}
 

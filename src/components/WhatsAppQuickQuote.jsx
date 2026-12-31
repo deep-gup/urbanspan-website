@@ -79,7 +79,7 @@ export default function WhatsAppQuickQuote() {
   };
 
   return (
-    <div className="fixed bottom-20 right-4 lg:bottom-6 lg:left-6 sm:bottom-20 sm:left-6 z-40 font-sans">
+    <div className="fixed bottom-24 left-4 sm:left-6 z-40 font-sans">
       {/* Expanded Quick Quote Drawer */}
       {isOpen && (
         <div className="mb-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
@@ -230,18 +230,19 @@ export default function WhatsAppQuickQuote() {
         </div>
       )}
 
-      {/* Floating Action Button */}
+      {/* Circular Floating Action Button — stacked vertically above Sales Support on left */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="group flex items-center gap-2.5 px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-xl hover:shadow-2xl shadow-emerald-600/30 transition-all transform hover:scale-105 active:scale-95 cursor-pointer"
-        aria-label="Instant WhatsApp Quote"
+        className="w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-2xl shadow-emerald-600/30 hover:scale-110 active:scale-95 transition-all duration-300 relative group cursor-pointer"
+        aria-label="Instant Quote / WhatsApp"
+        title="Instant Quote / WhatsApp"
       >
-        <MessageCircle className="w-5 h-5 text-white" />
-        <span className="text-xs font-extrabold tracking-wide uppercase pr-0.5">
+        <MessageCircle className="w-6 h-6 stroke-[2.5] text-white" />
+        <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-300 rounded-full border-2 border-slate-950 animate-pulse"></span>
+        <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold whitespace-nowrap shadow-lg">
           Instant Quote / WhatsApp
         </span>
-        <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
       </button>
     </div>
   );
