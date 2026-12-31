@@ -32,6 +32,8 @@ const AnalysisHub = React.lazy(() => import('./components/analysis/AnalysisHub')
 const LocationHubPage = React.lazy(() => import('./components/locations/LocationHubPage'));
 const LocationsDirectory = React.lazy(() => import('./components/locations/LocationsDirectory'));
 const PODUpload = React.lazy(() => import('./pages/PODUpload'));
+const ShippingPolicyPage = React.lazy(() => import('./pages/ShippingPolicyPage'));
+const ReturnPolicyPage = React.lazy(() => import('./pages/ReturnPolicyPage'));
 const SailAlternativeComparison = React.lazy(() => import('./components/SailAlternativeComparison'));
 
 function RouteLoadingFallback() {
@@ -373,6 +375,8 @@ export default function App() {
           } />
 
           <Route path="/pod-upload" element={<PODUpload />} />
+          <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
+          <Route path="/return-policy" element={<ReturnPolicyPage />} />
 
           <Route path="/compare/sail-tmt-alternative-skysail" element={<SailAlternativeComparison />} />
           <Route path="/sail-tmt-alternative" element={<SailAlternativeComparison />} />
@@ -520,6 +524,8 @@ export default function App() {
                   <Link to="/rfq" className="hover:text-white transition-colors">Request Quote</Link>
                   <Link to="/portal" className="hover:text-white transition-colors">Customer Portal</Link>
                   <Link to="/contact" className="hover:text-white transition-colors">Contact HQ</Link>
+                  <Link to="/shipping-policy" className="hover:text-white transition-colors">Shipping Policy</Link>
+                  <Link to="/return-policy" className="hover:text-white transition-colors">Return Policy</Link>
                 </div>
               </div>
             </div>
