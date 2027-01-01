@@ -75,7 +75,7 @@ export default function MandiGobindgarhRatePage() {
     },
     {
       q: 'Can I book bulk Fe-550D TMT or structural steel directly from Urbanspan?',
-      a: 'Yes. Urbanspan Infrastructure supplies BIS IS 1786 Fe-550D TMT bars (Skysail, Bhumija, GK, Jindal Panther, ISI Raipur) and structural sections with 24–48 hour dispatch from our Indore hub across MP, Rajasthan, Gujarat, and Maharashtra.'
+      a: 'Yes. Urbanspan Infrastructure supplies BIS IS 1786 Fe-550D TMT bars (SAIL TMT, Jindal Panther, Bhumija, GK, ISI Raipur, Skysail) and structural steel sections (MS Angles, Channels, Flats, Pipes) with dispatch from our Indore hub across MP and Pan-India when MOQ is met.'
     }
   ], [mgIngot, latestDate]);
 
@@ -274,12 +274,12 @@ export default function MandiGobindgarhRatePage() {
 
         {/* Procurement Value Strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link to="/products/TMT-SKY" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-steel transition-all shadow-xs">
+          <Link to="/products/TMT-SAIL" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-steel transition-all shadow-xs">
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 mb-1.5">
               <ShieldCheck className="w-4 h-4" /> BIS IS 1786 Fe-550D
             </div>
-            <h3 className="font-black text-slate-900">Skysail TMT Price Today</h3>
-            <p className="text-xs text-slate-500 mt-1">High-ductility SAIL alternative ready in Indore stockyard with NABL MTC.</p>
+            <h3 className="font-black text-slate-900">SAIL TMT &amp; Primary Rebars</h3>
+            <p className="text-xs text-slate-500 mt-1">Primary integrated-mill SAIL TMT, Jindal Panther &amp; BIS-certified rebars with NABL MTC.</p>
           </Link>
           <Link to="/locations/steel-distributor-indore" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-steel transition-all shadow-xs">
             <div className="flex items-center gap-2 text-xs font-bold text-brand-steel mb-1.5">

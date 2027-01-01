@@ -535,7 +535,7 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
                 required={isContactForm}
                 placeholder={isContactForm
                   ? 'Tell us what steel products, grades, or tonnage you need — our sales desk will call you right back.'
-                  : 'e.g. 25 MT Skysail Fe-550D (10mm, 12mm, 16mm) for site delivery next week...'}
+                  : 'e.g. 25 MT SAIL / Fe-550D TMT (10mm, 12mm, 16mm) or MS Angles for site delivery next week...'}
                 value={formData.notes || ''}
                 onChange={(e) => handleInputChange('notes', e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-brand-steel transition-colors resize-none"

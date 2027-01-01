@@ -3,7 +3,7 @@ import { MessageCircle, X, Send, Sparkles, PhoneCall, CheckCircle2 } from 'lucid
 import { submitDynamicFormByName } from '../services/headlessApi';
 
 const QUICK_TOPICS = [
-  { id: 'tmt', label: 'Fe-550D TMT Rebar Quote', defaultText: 'Hello Urbanspan, I would like to get a spot price quote for BIS-certified Fe-550D TMT Rebars (SKYSAIL / Primary Steel).' },
+  { id: 'tmt', label: 'Fe-550D TMT Rebar Quote', defaultText: 'Hello Urbanspan, I would like to get a spot price quote for BIS-certified Fe-550D TMT Rebars (SAIL / Jindal Panther / Primary Steel).' },
   { id: 'structural', label: 'Structural Steel (Beams/Channels)', defaultText: 'Hello Urbanspan, I would like to inquire about structural steel sections (ISMB Beams, ISMC Channels, Angles, Plates).' },
   { id: 'mandi', label: 'Live Mandi Spot Price Inquiry', defaultText: 'Hello Urbanspan, I am checking today\'s Mandi spot benchmarks for Raipur / Mandi Gobindgarh / Indore.' },
   { id: 'custom', label: 'Other Bulk Project Sourcing', defaultText: 'Hello Urbanspan, I have a commercial project steel requirement and would like to speak with a sales engineer.' }

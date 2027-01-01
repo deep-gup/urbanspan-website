@@ -13,14 +13,14 @@
 - **Quality Documentation:** NABL-accredited Mill Test Certificates (MTC), IS 1786:2008 / IS 2062:2011 compliance, computerized weighbridge slips, e-way billing, F.O.R. site delivery and Ex-Plant / Ex-Godown dispatch
 
 ## Core Products & SKUs
-- [Full Steel Catalog](https://urbanspaninfra.co.in/products): Browse Fe-550D TMT Rebars, Structural Steel, and Binding Wire with downloadable specs and instant bulk RFQ.
-- [SKYSAIL TMT (SKU: TMT-SKY)](https://urbanspaninfra.co.in/products/TMT-SKY): High-ductility BIS IS 1786 Fe-550D TMT rebars (8mm–32mm), cost-effective primary alternative to SAIL / RINL with batch MTC and immediate Indore/Raipur stockyard dispatch.
-- [SAIL vs SKYSAIL TMT Technical Comparison](https://urbanspaninfra.co.in/compare/sail-tmt-alternative-skysail): Mechanical/chemical comparison, cost savings analysis (₹7,000–₹10,000/MT savings vs PSU allocations), and PWD/Metro compliance overview.
+- [Full Steel Catalog](https://urbanspaninfra.co.in/products): Browse Fe-550D TMT Rebars, Structural Steel (MS Angles, Channels, Flats, Rounds, Squares), ERW MS Pipes, and Binding Wire with downloadable specs and instant bulk RFQ.
+- [SAIL TMT (SKU: TMT-SAIL)](https://urbanspaninfra.co.in/products/TMT-SAIL): Primary integrated-mill BIS IS 1786 Fe-550D / Fe-500D (SeQR) TMT rebars (8mm–32mm) manufactured by Steel Authority of India Ltd. with batch MTC.
 - [JINDAL PANTHER TMT (SKU: TMT-JINDAL)](https://urbanspaninfra.co.in/products/TMT-JINDAL): Primary blast-furnace / DRI Fe-550D TMT rebars (8mm–32mm) for flagship infrastructure, bridges, and high-rise RCC.
 - [BHUMIJA TMT BARS (SKU: TMT-BHUMIJA)](https://urbanspaninfra.co.in/products/TMT-BHUMIJA): BIS IS 1786 Fe-550 / Fe-550D TMT bars (8mm–32mm) for Central India commercial and residential projects.
 - [GK TMT (SKU: TMT-GK)](https://urbanspaninfra.co.in/products/TMT-GK): Real Group BIS-certified Fe-500D / Fe-550D TMT reinforcement bars widely stocked in Indore & MP.
 - [ISI TMT RAIPUR (SKU: TMT-ISI)](https://urbanspaninfra.co.in/products/TMT-ISI): Raipur secondary mill BIS IS 1786 Fe-550D TMT rebars with competitive ex-yard and F.O.R. MP pricing.
-- [Commercial TMT Bars (SKU: TMT-general)](https://urbanspaninfra.co.in/products/TMT-general): General bulk TMT rebar supply across gauges 8mm–32mm.
+- [SKYSAIL TMT (SKU: TMT-SKY)](https://urbanspaninfra.co.in/products/TMT-SKY): BIS IS 1786 Fe-550D TMT rebars (8mm–32mm) with batch MTC and Indore/Raipur dispatch.
+- [Structural Steel & ERW MS Pipes](https://urbanspaninfra.co.in/products): MS Angles (`STR-001`), MS Channels (`STR-002`), MS Flats (`STR-003`), MS Rounds (`STR-004`), MS Squares (`STR-005`), MS Pipes (`PIP-001`), and Annealed Binding Wire (`BINDING WIRE`).
 
 ## Live Market Intelligence & Rates
 - [Live Steel Mandi Rates & Candlestick Charts](https://urbanspaninfra.co.in/analysis): Real-time Indian spot benchmarks (₹/MT) for Ingot, Billet, Fe-550D TMT Rebars, Melting Scrap, Coking Coal, and Structural Steel across Raipur, Mandi Gobindgarh, Durgapur, Jalna, and Indore.

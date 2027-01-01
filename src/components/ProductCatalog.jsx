@@ -128,19 +128,18 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
     .filter(p => /tmt/i.test(`${p?.name || ''} ${p?.sku || ''}`) && Number(p?.base_price) > 1000)
     .map(p => Number(p.base_price));
   const minTmtPrice = tmtPrices.length > 0 ? Math.min(...tmtPrices) : 46200;
-  const skysailProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-SKY');
   const bhumijaProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-BHUMIJA');
   const jindalProd = (products || []).find(p => String(p?.sku || '').toUpperCase() === 'TMT-JINDAL');
 
-  const catalogTitle = `Skysail, Bhumija, Jindal Panther & GK TMT Price Today (From ₹${minTmtPrice.toLocaleString('en-IN')}/MT) | Indore Steel Catalog`;
-  const catalogDesc = `Check today's wholesale TMT bar & steel prices in Indore & MP: ${skysailProd?.base_price ? `Skysail Fe-550D ₹${Number(skysailProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}${bhumijaProd?.base_price ? `Bhumija TMT ₹${Number(bhumijaProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}${jindalProd?.base_price ? `Jindal Panther ₹${Number(jindalProd.base_price).toLocaleString('en-IN')}/MT. ` : ''}BIS IS 1786 certified stock with 24–48h dispatch.`;
+  const catalogTitle = `SAIL, Jindal Panther, Bhumija & Structural Steel Price Today (From ₹${minTmtPrice.toLocaleString('en-IN')}/MT) | Indore Catalog`;
+  const catalogDesc = `Check today's wholesale TMT bar & structural steel prices in Indore & MP: SAIL TMT, ${jindalProd?.base_price ? `Jindal Panther ₹${Number(jindalProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}${bhumijaProd?.base_price ? `Bhumija TMT ₹${Number(bhumijaProd.base_price).toLocaleString('en-IN')}/MT, ` : ''}GK TMT, MS Angles, Channels, Pipes & Flats. BIS certified stock with Pan-India dispatch.`;
 
   return (
     <div className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <SEO 
         title={catalogTitle}
         description={catalogDesc}
-        keywords="skysail tmt price today, skysail steel indore, bhumija tmt rate, jindal panther tmt indore, gk tmt price mp, steel distributor Indore, Fe-550D TMT bars wholesale"
+        keywords="sail tmt indore, sail tmt price today, jindal panther tmt indore, bhumija tmt rate, gk tmt price mp, ms angle channel pipe indore, steel distributor Indore, Fe-550D TMT bars wholesale"
         url="https://urbanspaninfra.co.in/products"
         structuredData={catalogSchema}
       />

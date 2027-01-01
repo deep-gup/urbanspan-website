@@ -34,7 +34,6 @@ const LocationsDirectory = React.lazy(() => import('./components/locations/Locat
 const PODUpload = React.lazy(() => import('./pages/PODUpload'));
 const ShippingPolicyPage = React.lazy(() => import('./pages/ShippingPolicyPage'));
 const ReturnPolicyPage = React.lazy(() => import('./pages/ReturnPolicyPage'));
-const SailAlternativeComparison = React.lazy(() => import('./components/SailAlternativeComparison'));
 
 function RouteLoadingFallback() {
   return (
@@ -378,8 +377,8 @@ export default function App() {
           <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
           <Route path="/return-policy" element={<ReturnPolicyPage />} />
 
-          <Route path="/compare/sail-tmt-alternative-skysail" element={<SailAlternativeComparison />} />
-          <Route path="/sail-tmt-alternative" element={<SailAlternativeComparison />} />
+          <Route path="/compare/sail-tmt-alternative-skysail" element={<Navigate to="/products/TMT-SAIL" replace />} />
+          <Route path="/sail-tmt-alternative" element={<Navigate to="/products/TMT-SAIL" replace />} />
 
           <Route path="/portal" element={
             <div className="pt-24 lg:pt-24 min-h-screen bg-slate-50">
@@ -514,7 +513,7 @@ export default function App() {
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigation &amp; MP Hubs</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-400">
                   <Link to="/products" className="hover:text-white transition-colors">Products</Link>
-                  <Link to="/compare/sail-tmt-alternative-skysail" className="text-brand-steel-light hover:text-white transition-colors font-extrabold">SAIL vs SKYSAIL</Link>
+                  <Link to="/products/TMT-SAIL" className="text-brand-steel-light hover:text-white transition-colors font-extrabold">SAIL TMT</Link>
                   <Link to="/analysis" className="hover:text-white transition-colors">Live Mandi Rates</Link>
                   <Link to="/mandi-gobindgarh-ingot-rate-today" className="text-emerald-300 hover:text-white transition-colors font-bold">Mandi Gobindgarh Ingot</Link>
                   <Link to="/locations" className="text-brand-steel-light hover:text-white transition-colors font-bold">MP City Hubs</Link>

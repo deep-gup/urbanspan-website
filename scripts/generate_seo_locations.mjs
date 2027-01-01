@@ -206,12 +206,13 @@ const homeHtml = `<!doctype html>
     <section>
       <h2>Core Steel Products</h2>
       <ul>
-        <li><a href="${baseUrl}/products/TMT-SKY">SKYSAIL TMT (Fe-550D BIS IS 1786)</a> — High-ductility seismic TMT rebars (8mm–32mm), primary alternative to SAIL / RINL with batch MTC.</li>
+        <li><a href="${baseUrl}/products/TMT-SAIL">SAIL TMT (Fe-550D / Fe-500D BIS IS 1786)</a> — Primary integrated-mill TMT rebars (8mm–32mm) with batch MTC.</li>
         <li><a href="${baseUrl}/products/TMT-JINDAL">JINDAL PANTHER TMT (Fe-550D)</a> — Primary blast-furnace TMT bars for heavy infrastructure and RCC.</li>
         <li><a href="${baseUrl}/products/TMT-BHUMIJA">BHUMIJA TMT BARS</a> — Fe-500 / Fe-550 / Fe-550D reinforcement bars across 8mm–32mm.</li>
         <li><a href="${baseUrl}/products/TMT-GK">GK TMT</a> — Real Group BIS-certified Fe-500D / Fe-550D TMT rebars.</li>
         <li><a href="${baseUrl}/products/TMT-ISI">ISI TMT RAIPUR</a> — Raipur secondary rolling mill Fe-550D TMT bars.</li>
-        <li><a href="${baseUrl}/compare/sail-tmt-alternative-skysail">SAIL TMT vs SKYSAIL Technical &amp; Cost Comparison</a></li>
+        <li><a href="${baseUrl}/products/TMT-SKY">SKYSAIL TMT (Fe-550D)</a> — BIS IS 1786 certified Fe-550D TMT rebars (8mm–32mm).</li>
+        <li><a href="${baseUrl}/products">Structural Steel (MS Angles, Channels, Flats, Pipes, Rounds &amp; Squares)</a></li>
       </ul>
     </section>
     <section>
