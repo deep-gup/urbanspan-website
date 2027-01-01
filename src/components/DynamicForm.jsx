@@ -842,6 +842,12 @@ export default function DynamicForm({ formName, title, subtitle, icon: Icon, def
             </div>
           )}
 
+          {!isContactForm && (
+            <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+              All benchmark rates and estimated valuations are indicative and <strong>subject to final confirmation</strong> via Proforma Invoice at the time of dispatch.
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={submitting}

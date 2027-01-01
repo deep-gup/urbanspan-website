@@ -197,6 +197,13 @@ export default function ProductCatalog({ onSelectProductForInquiry }) {
         </div>
       </div>
 
+      {/* Rate & Image Representation Disclaimer */}
+      <div className="mb-6 px-4 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] sm:text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>Note:</strong> All listed steel rates are indicative benchmarks and are <strong>subject to confirmation</strong> at the time of order/dispatch. Product images are for representation purposes only.
+        </span>
+      </div>
+
       {/* Products Grid */}
       {loading ? (
         <div className="text-center py-20 text-slate-500 text-sm flex items-center justify-center gap-2">

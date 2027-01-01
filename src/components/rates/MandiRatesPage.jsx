@@ -410,6 +410,9 @@ export default function MandiRatesPage({ embedded = false }) {
               </tbody>
             </table>
           </div>
+          <p className="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100 leading-relaxed">
+            <strong>Disclaimer:</strong> Live mandi spot prices are indicative market benchmarks compiled from regional trading sessions and are subject to confirmation at the time of booking and dispatch.
+          </p>
         </div>
 
         <div className="mt-8 bg-gradient-to-r from-brand-navy to-brand-navy-dark rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">

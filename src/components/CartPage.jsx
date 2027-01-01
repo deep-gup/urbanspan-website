@@ -929,6 +929,10 @@ export default function CartPage({ customerUser }) {
                     )}
                   </div>
 
+                  <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+                    <strong>Note:</strong> Estimated valuations are indicative only — all rates, freight, and applicable taxes are subject to final confirmation via official Proforma Invoice. Product images are for representation purposes only.
+                  </p>
+
                   <button
                     type="submit"
                     disabled={submitting}

@@ -267,6 +267,9 @@ export default function MandiGobindgarhRatePage() {
               </tbody>
             </table>
           </div>
+          <p className="text-[11px] text-slate-500 px-5 py-3 bg-slate-50/70 border-t border-slate-100 leading-relaxed">
+            <strong>Disclaimer:</strong> Mandi Gobindgarh, Raipur, and Indore spot rates shown above are indicative market benchmarks and are subject to final confirmation at the time of order/dispatch.
+          </p>
         </div>
 
         {/* Procurement Value Strip */}

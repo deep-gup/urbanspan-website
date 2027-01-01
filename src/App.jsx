@@ -530,7 +530,11 @@ export default function App() {
               </div>
             </div>
 
-            <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div className="pt-5 pb-4 border-b border-white/10 text-[11px] text-slate-400 leading-relaxed">
+              <strong className="text-slate-300">Disclaimer:</strong> All steel prices, mandi benchmarks, and estimated valuations displayed on this website are indicative and subject to final confirmation via Proforma Invoice at the time of booking/dispatch. All product images are for representation purposes only.
+            </div>
+
+            <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
               <p>© {new Date().getFullYear()} Urbanspan Infrastructure Pvt. Ltd. All rights reserved.</p>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-slate-400 font-semibold">Madhya Pradesh Hubs:</span>

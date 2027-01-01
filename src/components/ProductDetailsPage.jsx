@@ -410,6 +410,9 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
                 ))}
               </div>
             )}
+            <p className="text-[11px] text-slate-400 italic leading-snug">
+              * Images shown are for representation purposes only; actual product finish, mill embossing, and bundle packaging may vary by batch.
+            </p>
           </div>
 
           {/* Right: Product Metadata & Price Benchmark */}
@@ -515,7 +518,9 @@ export default function ProductDetailsPage({ onSelectProductForInquiry }) {
                       <span className="text-xl font-bold text-slate-700">Market Rate on Request</span>
                     </div>
                   )}
-                  <p className="text-[11px] text-slate-400 mt-2">Base mill ex-plant rates. Statutory 18% GST (HSN 7214) applied on invoice. Logistics calculated upon site dispatch.</p>
+                  <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                    All rates shown are indicative ex-mill / ex-yard benchmarks and are <strong>subject to final written confirmation via Proforma Invoice</strong> at the time of booking/dispatch. Statutory 18% GST and freight apply as quoted.
+                  </p>
                 </div>
               </div>
 
